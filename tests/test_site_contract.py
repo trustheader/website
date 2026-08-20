@@ -7,6 +7,7 @@ pairing between two files that has to stay in step.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tomllib
@@ -135,6 +136,74 @@ class TestDesignSystemRules(unittest.TestCase):
         html = read("index.html")
         order = re.findall(r"th-rule__bar th-rule__bar--(\w+)", html)
         self.assertEqual(order[:4], ["accent", "product", "chart", "warn"])
+
+
+class TestDiscoverySurface(unittest.TestCase):
+    """The SEO and agent-discovery surface the whole fleet shares.
+
+    The sibling sites were compared live on
+    2026-08-20; these are the parts that must not silently diverge.
+    """
+
+    def test_the_icon_set_has_a_raster_fallback(self):
+        """Every current browser takes the SVG, but feed readers, unfurlers and
+        some crawlers only look for a PNG. The sibling sites ship both."""
+        html = read("index.html")
+        self.assertIn('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">', html)
+        self.assertIn('href="/assets/favicon-32.png" sizes="32x32" type="image/png"', html)
+        for asset in ("favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
+            with self.subTest(asset=asset):
+                self.assertTrue((SITE / "assets" / asset).is_file())
+
+    def test_publishers_reference_one_organization_entity(self):
+        """A repeated inline publisher stub is two anonymous nodes that no
+        consumer can join up. One @id-addressed Organization, referenced by
+        both, is one entity — and it is the same node m7kni.com publishes."""
+        blocks = [
+            json.loads(b)
+            for b in re.findall(
+                r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+                read("index.html"),
+                re.S,
+            )
+        ]
+        # Counted, not dict-collapsed: two Organization nodes would overwrite
+        # each other in a {type: node} mapping and the duplicate — which is
+        # exactly the "two anonymous entities" failure this pins — would pass.
+        orgs = [b for b in blocks if b["@type"] == "Organization"]
+        self.assertEqual(len(orgs), 1, "there must be exactly one Organization node")
+        org_id = orgs[0]["@id"]
+        self.assertEqual(org_id, "https://m7kni.com/#organization")
+
+        for name in ("WebSite", "SoftwareApplication"):
+            nodes = [b for b in blocks if b["@type"] == name]
+            with self.subTest(node=name):
+                self.assertEqual(len(nodes), 1)
+                self.assertEqual(nodes[0]["publisher"], {"@id": org_id})
+
+    def test_the_ai_crawler_list_matches_the_fleet(self):
+        """Verified identical to the sibling sites' served
+        robots.txt on 2026-08-20. A crawler with its own group reads ONLY that
+        group, so dropping one silently removes its Content-Signal too."""
+        groups: list[tuple[str, list[str]]] = []
+        for line in read("robots.txt").splitlines():
+            line = line.strip()
+            if line.startswith("User-agent:"):
+                groups.append((line.split(":", 1)[1].strip(), []))
+            elif line and groups and not line.startswith("#"):
+                groups[-1][1].append(line)
+
+        agents = [name for name, _ in groups]
+        self.assertEqual(agents[0], "*")
+        self.assertEqual(sorted(agents[1:]), sorted(build.AI_CRAWLERS))
+
+        # Per GROUP, not in total: a crawler with its own group never sees the
+        # wildcard's directives, so a group missing its own copy is silently
+        # ungoverned even while the file-wide count still looks right.
+        for name, directives in groups:
+            with self.subTest(agent=name):
+                self.assertIn("Allow: /", directives)
+                self.assertEqual(directives.count(build.CONTENT_SIGNAL), 1)
 
 
 class TestSecurityHeaders(unittest.TestCase):

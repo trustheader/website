@@ -1,0 +1,19 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://m7kni.com/#organization",
+  "name": "M7KNI Ltd",
+  "legalName": "M7KNI LTD",
+  "url": "https://m7kni.com/",
+  "identifier": [
+    {
+      "@type": "PropertyValue",
+      "name": "Companies House company number",
+      "propertyID": "GB-COH",
+      "value": "17385187"
+    }
+  ],
+  "sameAs": [
+    "https://find-and-update.company-information.service.gov.uk/company/17385187"
+  ]
+}

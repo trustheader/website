@@ -24,7 +24,7 @@ title       = "TrustHeader — DMARC, TLS and email-authentication reporting"
 description = "TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it. Findings show their derivation and exclude checks that could not run."
 index       = true
 chrome      = true
-jsonld      = ["softwareapplication", "website"]
+jsonld      = ["organization", "softwareapplication", "website"]
 
 # Reached only by someone mistyping a URL, so `index = false`: indexing it puts
 # "Not found" into search results for the brand. It keeps the site chrome so

@@ -32,6 +32,11 @@
 <meta name="twitter:image" content="{{ og_image }}">
 
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<!-- The raster fallback is not redundant. Every current browser takes the SVG,
+     but feed readers, link unfurlers, some crawlers and older clients only look
+     for a PNG or an ICO, and a site whose only icon is an SVG shows them
+     nothing. Rendered by scripts/render-images.sh from the same source. -->
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 

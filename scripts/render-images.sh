@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 #
-# Rasterise the two SVGs that have to ship as PNG:
+# Rasterise the SVGs that have to ship as PNG:
 #
-#   static/assets/og-trustheader.svg -> og-trustheader.png  (1200x630)
+#   static/assets/og-trustheader.svg -> og-trustheader.png    (1200x630)
 #   static/assets/favicon.svg        -> apple-touch-icon.png  (180x180)
+#   static/assets/favicon.svg        -> favicon-32.png        (32x32)
+#
+# favicon-32.png is the raster fallback for the SVG favicon. Every current
+# browser takes the SVG, but feed readers, link unfurlers, some crawlers and
+# older clients only look for a PNG or an ICO, and a site whose only icon is an
+# SVG shows them nothing.
 #
 # Run after editing either SVG:  bash scripts/render-images.sh
 #
@@ -40,6 +46,7 @@ from pathlib import Path
 CARDS = [
     ("static/assets/og-trustheader.svg", "_ogcard.html", 1200, 630),
     ("static/assets/favicon.svg", "_touchicon.html", 180, 180),
+    ("static/assets/favicon.svg", "_favicon32.html", 32, 32),
 ]
 
 for source, page, width, height in CARDS:
@@ -99,6 +106,7 @@ shoot() {
 
 shoot _ogcard.html static/assets/og-trustheader.png 1200 630
 shoot _touchicon.html static/assets/apple-touch-icon.png 180 180
+shoot _favicon32.html static/assets/favicon-32.png 32 32
 
 # Rebuild so site/ carries the PNGs and not the scratch pages.
 python3 build.py >/dev/null

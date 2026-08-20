@@ -17,8 +17,6 @@
   ],
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "publisher": {
-    "@type": "Organization",
-    "name": "M7KNI Ltd",
-    "url": "https://m7kni.com/"
+    "@id": "https://m7kni.com/#organization"
   }
 }
