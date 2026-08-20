@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates for trustheader.app. There is one runtime dependency-free Python module and one npm devDependency; everything automerges once the deploy workflow's pull_request gate passes.",
+  "automerge": true,
+  "packageRules": [
+    {
+      "description": "A wrangler bump can change which compatibility_date the bundled workerd accepts, so it is called out rather than batched silently.",
+      "matchPackageNames": ["wrangler"],
+      "groupName": "cloudflare workers toolchain"
+    }
+  ]
+}

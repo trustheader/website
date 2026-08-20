@@ -1,0 +1,24 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TrustHeader",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Web",
+  "url": "https://trustheader.app/",
+  "description": "An email-security reporting and posture platform for DMARC aggregate reports, DMARC failure reports and SMTP TLS reports. It keeps the original payload, parses and normalises report detail, enriches observed sending sources, and exposes report data through an authenticated API.",
+  "featureList": [
+    "DMARC aggregate and failure report ingest over email",
+    "SMTP TLS report ingest over email and HTTPS",
+    "Immutable raw payload archive with bounded retention for failure-sensitive messages",
+    "Assessment checks for DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI",
+    "Sending-source enrichment with reverse DNS, forward-confirmed reverse DNS and ASN",
+    "Hosted MTA-STS policy serving",
+    "Authenticated report API and dashboard"
+  ],
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "publisher": {
+    "@type": "Organization",
+    "name": "M7KNI Ltd",
+    "url": "https://m7kni.com/"
+  }
+}

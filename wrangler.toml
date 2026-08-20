@@ -1,0 +1,67 @@
+# trustheader.app — an ASSETS-ONLY Worker.
+#
+# There is deliberately no `main`. The site is one static page: no form, no
+# API, no redirect the edge cannot do, and therefore nothing for a Worker
+# script to run. An assets-only Worker serves every request from the asset
+# layer without a script invocation.
+#
+# The consequence to remember: response headers can then only come from the
+# `_headers` file in the asset root, which build.py generates — custom headers
+# never apply to responses produced by Worker code, and there is no Worker code
+# here to produce any. Adding a script later means moving those headers into
+# it, not keeping both.
+name = "trustheader-website"
+
+# NOT today's date. A compatibility_date ahead of the workerd build that
+# `wrangler` vendors makes a Workers test runner refuse to start at all
+# (ERR_FUTURE_COMPATIBILITY_DATE) while `wrangler deploy` accepts it happily —
+# so the failure only ever shows up in CI. Move this forward only alongside a
+# wrangler bump.
+compatibility_date = "2026-08-04"
+
+# The site is served on trustheader.app alone. Leaving workers.dev on publishes
+# a second, indexable origin serving identical content.
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./site"
+# Serves site/404.html with a 404 status for any path that does not match an
+# asset. "single-page-application" would serve index.html with a 200 instead,
+# which puts the homepage into search results under every mistyped URL.
+not_found_handling = "404-page"
+
+[[routes]]
+pattern = "trustheader.app"
+custom_domain = true
+
+# www must stay attached as a Custom Domain even though it never serves the
+# site. A zone will not serve a *proxied* DNS record until a Custom Domain has
+# provisioned it at the edge, so detaching it takes www off the internet
+# entirely and the redirect below can never fire.
+[[routes]]
+pattern = "www.trustheader.app"
+custom_domain = true
+
+# www 301s to the apex from a ZONE-LEVEL Single Redirect rule, not from here.
+# The redirect phase runs at the edge ahead of the Worker, so it costs no
+# invocation — and with no Worker script there is nowhere else to put it. Scope
+# the rule `http.host eq "www.trustheader.app"`; an unscoped `true` would 301
+# the apex to itself forever.
+
+# Telemetry lands in Grafana Cloud; the Cloudflare dashboard is not a consumer
+# here, so nothing is persisted there as well. Destination slugs are
+# account-level and must match exactly.
+[observability.logs]
+enabled = true
+persist = false
+destinations = ["grafana-logs"]
+
+# `enabled` on [observability] alone does NOT turn tracing on — it is opt-in
+# while in beta. An unknown key here is a WARNING, not an error, so a typo
+# ships a Worker with tracing silently off. Read the dry-run output, not the
+# exit code.
+[observability.traces]
+enabled = true
+persist = false
+destinations = ["grafana-traces"]

@@ -1,0 +1,101 @@
+name: Deploy site
+
+# Builds the site and deploys it to the `trustheader-website` Cloudflare Worker
+# (Static Assets) on every push to main.
+#
+# There is no separate ci.yml. This repo has one deployable and pushes go
+# straight to main, so a second workflow would run the same gate in parallel
+# with this one and could pass while this one is still deciding whether to
+# deploy. Pull requests get the gate without the deploy, below.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Pull-request runs must NOT share the production group: cancel-in-progress
+# would let a PR opening mid-deploy cancel the live deployment. Each PR gets
+# its own group, and every other trigger keys on the ref it is running from.
+concurrency:
+  group: production-deploy-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # The runner image has no Node, so it is set up explicitly below.
+    runs-on: runner-arm64
+    permissions:
+      contents: read
+      id-token: write # exchanged for an OpenBao token; required by bao-secret
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.14"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      # build.py is stdlib-only, so this installs metadata and nothing else.
+      - name: Install the project
+        run: python -m pip install .
+
+      - name: Install the Worker toolchain
+        run: npm ci
+
+      - name: Build the site
+        run: python build.py
+
+      # Deploying a build that fails its own contract — a missing canonical, a
+      # dead href, a reworded design decision, a CSP that no longer matches the
+      # markup — is worse than not deploying.
+      - name: Verify the build
+        run: python -m unittest discover -s tests
+
+      # A dry run reads the whole config. Read its OUTPUT, not its exit code:
+      # an unknown key under [observability] is a warning, not an error, so a
+      # typo there ships a Worker with tracing silently off.
+      - name: Check the Worker configuration
+        run: npm run build
+
+      # Custody of the deploy credential lives in OpenBao, not in GitHub. The
+      # role pins this repository, this ref and a self-hosted runner, and the
+      # policy grants exactly one KV path — see
+      # the operator runbook.
+      #
+      # Exports CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as masked
+      # environment variables named after the KV keys.
+      #
+      # Placed after the build and its gate so a broker outage does not burn
+      # those first; a failure here is infrastructure, not the commit.
+      # The ref check is not redundant with the event check: workflow_dispatch
+      # can be aimed at any branch or tag, and without it a run from an
+      # arbitrary ref would fetch the production credential and deploy it.
+      - name: Read the deploy credential from OpenBao
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: rknightion/.github/.github/actions/bao-secret@0104f5892b5ad5414c98bfdc213430dce083ad80
+        with:
+          role: trustheader-website
+          path: deploy/website
+          join-tailnet: "false"
+          resolve-via: broker.internal.invalid
+
+      # Deploys config and the built site. There is no Worker script and there
+      # are no secrets to preserve.
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4
+        with:
+          apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}

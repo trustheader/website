@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="TrustHeader — DMARC, TLS and email-authentication reporting.">
+<title>TrustHeader — DMARC, TLS and email-authentication reporting.</title>
+<!--
+  Open Graph / Twitter card. Structure copied from the m7kni design system's
+  social-card-*.svg set, same as a sibling site's: gradient canvas, 5% grid,
+  icon tile top-left, eyebrow + mono URL beside it, the name at 86px, a fading
+  rule, the tagline, a mono detail line, the four-swatch brand device and the
+  m7kni attribution on the baseline. Only the palette and the copy change.
+
+  Jade family, from tokens/colors.css: #04231a and #00623a brand-green-dark,
+  #00764d the accent, #3eaf86 the dark-mode accent used here as the highlight.
+
+  Jade, NOT the product violet or the rose product mark. The design system is
+  inconsistent about TrustHeader's own colour — products/trustheader.card.html
+  declares #7b50b9 (--color-accent-product) while
+  assets/products/trustheader.svg draws the mark in #c23d7c (--color-house) —
+  and the frozen marketing design settles it for this surface by putting the
+  jade brand accent on the header and hero lockup. The card unfurls that page,
+  so it matches that page.
+
+  Rasterised to PNG by scripts/render-og-card.sh. The PNG is what ships —
+  social unfurlers do not render SVG.
+-->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#04231a"></stop>
+  <stop offset="55%" stop-color="#00623a"></stop>
+  <stop offset="100%" stop-color="#00764d"></stop>
+</linearGradient>
+<linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#3eaf86"></stop>
+  <stop offset="100%" stop-color="#3eaf86" stop-opacity="0"></stop>
+</linearGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+  <path d="M64 0H0v64" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"></path>
+</pattern>
+</defs>
+
+<rect width="1200" height="630" fill="url(#bg)"></rect>
+<rect width="1200" height="630" fill="url(#grid)"></rect>
+
+<!-- Lucide shield-check, the same glyph the page's header and hero lockup use,
+     scaled from its 24-unit box to 44 inside a 76px tile. -->
+<g transform="translate(80 96)">
+  <rect width="76" height="76" rx="18" fill="#ffffff" fill-opacity="0.14"></rect>
+  <g transform="translate(16 16) scale(1.8333)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+    <path d="m9 12 2 2 4-4"></path>
+  </g>
+</g>
+
+<text x="184" y="130" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#3eaf86">IN DEVELOPMENT · EMAIL SECURITY</text>
+<text x="184" y="164" font-family="JetBrains Mono, ui-monospace, monospace" font-size="21" fill="#ffffff" fill-opacity="0.55">trustheader.app</text>
+
+<text x="80" y="330" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-2" fill="#ffffff">TrustHeader</text>
+<rect x="80" y="368" width="200" height="4" rx="2" fill="url(#rule)"></rect>
+
+<text x="80" y="446" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="40" fill="#ffffff" fill-opacity="0.88">DMARC, TLS and email-authentication reporting.</text>
+<text x="80" y="502" font-family="JetBrains Mono, ui-monospace, monospace" font-size="23" fill="#3eaf86">DMARC · SPF · DKIM · DNSSEC · MTA-STS · TLS-RPT · DANE · BIMI</text>
+
+<!-- The m7kni four-swatch brand device, in its fixed order. Same four colours
+     as the hero rule on the page: accent, product, chart-2, warn. -->
+<g transform="translate(80 548)">
+  <rect width="28" height="5" rx="2.5" fill="#3eaf86"></rect>
+  <rect x="32" width="28" height="5" rx="2.5" fill="#a486d6"></rect>
+  <rect x="64" width="28" height="5" rx="2.5" fill="#7ba7e8"></rect>
+  <rect x="96" width="28" height="5" rx="2.5" fill="#dcae5c"></rect>
+</g>
+<text x="80" y="588" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity="0.55">A project by m7kni</text>
+</svg>
