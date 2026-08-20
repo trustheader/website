@@ -7,6 +7,7 @@ pairing between two files that has to stay in step.
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import sys
@@ -180,6 +181,36 @@ class TestDiscoverySurface(unittest.TestCase):
             with self.subTest(node=name):
                 self.assertEqual(len(nodes), 1)
                 self.assertEqual(nodes[0]["publisher"], {"@id": org_id})
+
+    def test_security_txt_is_valid_and_not_close_to_expiring(self):
+        """RFC 9116. Two things it gets wrong in practice, both pinned here.
+
+        `Contact` must be a URI: m7kni.com's served copy is
+        `mailto: security@example.invalid`, and the space makes it a malformed URI a
+        parser is entitled to reject. Ours has no space.
+
+        `Expires` is mandatory and a file past it is worse than no file at all,
+        because a researcher reads it and trusts a contact nobody monitors. The
+        90-day margin means this test fails with runway to fix it rather than
+        the morning after it lapses.
+        """
+        txt = read(".well-known/security.txt")
+        fields = dict(
+            (k.strip(), v.strip())
+            for k, _, v in (
+                line.partition(":") for line in txt.splitlines() if line and not line.startswith("#")
+            )
+        )
+        self.assertEqual(fields["Contact"], "mailto:security@example.invalid")
+        self.assertNotIn(" ", fields["Contact"])
+
+        expires = datetime.datetime.fromisoformat(fields["Expires"].replace("Z", "+00:00"))
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.assertGreater(
+            expires,
+            now + datetime.timedelta(days=90),
+            "security.txt Expires is within 90 days — push it out and re-confirm the contact",
+        )
 
     def test_the_ai_crawler_list_matches_the_fleet(self):
         """Verified identical to the sibling sites' served
