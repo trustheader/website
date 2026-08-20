@@ -54,9 +54,8 @@ Push to `main`. `.github/workflows/deploy.yml` builds the site, runs the gate, r
 deploy credential from OpenBao (no secret is stored in this repo), then deploys the Worker and its
 assets. Pull requests run the gate without deploying.
 
-**Nothing is provisioned yet.** The `trustheader.app` zone must exist, and the OpenBao role
-`trustheader-website` must be onboarded per
-`the operator runbook`, before the first deploy can succeed.
+The zone, the Worker, both custom domains, the `www` redirect and the OpenBao role are provisioned
+and live. `AGENTS.md` records the identifiers.
 
 ## The design
 
