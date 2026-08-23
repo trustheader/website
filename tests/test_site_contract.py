@@ -35,6 +35,12 @@ def manifest() -> list[dict]:
 
 
 class TestEveryPage(unittest.TestCase):
+    def test_sitemap_dates_every_indexable_url(self):
+        sitemap = read("sitemap.xml")
+        self.assertEqual(sitemap.count("<url>"), sitemap.count("<lastmod>"))
+        lastmods = re.findall(r"<lastmod>([^<]+)</lastmod>", sitemap)
+        self.assertTrue(all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) for value in lastmods))
+
     def test_head_matches_the_manifest(self):
         for page in manifest():
             with self.subTest(page=page["url"]):

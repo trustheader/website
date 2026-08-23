@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import re
 import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -55,6 +56,7 @@ def load_pages(root: Path) -> list[dict]:
 
 
 def sitemap(pages: list[dict], site_url: str) -> str:
+    root = Path(__file__).resolve().parent
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -62,8 +64,18 @@ def sitemap(pages: list[dict], site_url: str) -> str:
     for page in pages:
         if not page.get("index", True):
             continue
+        command = ["git", "log", "-1", "--format=%cs"]
+        if source := page.get("source"):
+            command.extend(["--", f"pages/{source}"])
+        lastmod = subprocess.run(
+            command,
+            cwd=root, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        if not lastmod:
+            raise RuntimeError(f"no Git date for sitemap page {page['url']}")
         lines.append("  <url>")
         lines.append(f"    <loc>{html.escape(site_url + page['url'])}</loc>")
+        lines.append(f"    <lastmod>{lastmod}</lastmod>")
         lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
