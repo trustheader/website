@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TrustHeader"><title>TrustHeader</title><rect width="64" height="64" rx="15" fill="rgba(194,61,124,0.12)"/><g transform="translate(16 16) scale(1.3333)" fill="none" stroke="#c23d7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TrustHeader"><title>TrustHeader</title>
+<!--
+  The site icon, and the source scripts/render-images.sh rasterises into
+  apple-touch-icon.png (180) and favicon-32.png (32).
+
+  The mark is the official one, copied from
+  https://design.m7kni.io/brand/trustheader/mark-small.svg and never redrawn.
+  mark-small is the stroke 4 variant, which brand/construction.md names as the
+  one to use at 24px and below, favicons included.
+
+  Composition follows the same doc's app-icon rule: the mark seated at 60% of
+  the tile (38.4 of 64, so translate 12.8 and scale 0.5333) on
+  color-bg-accent-soft, the mark itself color-bg-accent. No rounded rectangle
+  is baked in: the platform masks the tile and a second radius shows through as
+  a seam.
+
+  An SVG cannot read a CSS custom property, so the two colours are the light
+  token values converted to sRGB. Re-derive them from styles/tokens.css if the
+  tokens change; never drift them here.
+
+    #e4eef4  color-bg-accent-soft
+    #1d6a8a  color-bg-accent
+-->
+<rect width="64" height="64" fill="#e4eef4"/>
+<g transform="translate(12.8, 12.8) scale(0.5333)" fill="none" stroke="#1d6a8a" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter">
+  <rect x="9" y="27" width="38" height="28" rx="3"/>
+  <path d="M9 30l19 14 19-14"/>
+  <circle cx="56" cy="14" r="7"/>
+  <circle cx="56" cy="14" r="2" fill="#1d6a8a" stroke="none"/>
+</g>
+</svg>

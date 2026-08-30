@@ -1,70 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="TrustHeader — DMARC, TLS and email-authentication reporting.">
-<title>TrustHeader — DMARC, TLS and email-authentication reporting.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="TrustHeader - ingest, assess, report. A skipped check is never a pass.">
+<title>TrustHeader - ingest, assess, report.</title>
 <!--
-  Open Graph / Twitter card. Structure copied from the m7kni design system's
-  social-card-*.svg set, same as a sibling site's: gradient canvas, 5% grid,
-  icon tile top-left, eyebrow + mono URL beside it, the name at 86px, a fading
-  rule, the tagline, a mono detail line, the four-swatch brand device and the
-  m7kni attribution on the baseline. Only the palette and the copy change.
+  Open Graph and Twitter card. Source for og-trustheader.png, which is what
+  og:image and twitter:image point at; the PNG is what ships, because social
+  unfurlers do not render SVG. Rasterise with scripts/render-images.sh.
 
-  Jade family, from tokens/colors.css: #04231a and #00623a brand-green-dark,
-  #00764d the accent, #3eaf86 the dark-mode accent used here as the highlight.
+  That script drives headless Chrome, not rsvg-convert, and it injects
+  styles/fonts.css into the page it renders this into. rsvg resolves fonts
+  through fontconfig, which does not read woff2, so it would render the card in
+  a fallback face and exit cleanly. The card carries no font-face of its own on
+  purpose: styles/fonts.css is the single vendored declaration of the brand
+  type and a second copy here would be a second thing to drift.
 
-  Jade, NOT the product violet or the rose product mark. The design system is
-  inconsistent about TrustHeader's own colour — products/trustheader.card.html
-  declares #7b50b9 (--color-accent-product) while
-  assets/products/trustheader.svg draws the mark in #c23d7c (--color-house) —
-  and the frozen marketing design settles it for this surface by putting the
-  jade brand accent on the header and hero lockup. The card unfurls that page,
-  so it matches that page.
+  XML forbids a double hyphen inside a comment, which is why no CSS custom
+  property is spelled out below.
 
-  Rasterised to PNG by scripts/render-og-card.sh. The PNG is what ships —
-  social unfurlers do not render SVG.
+  The card is the landing page's own masthead, headline and claim, set on the
+  design system. An SVG cannot read a CSS custom property, so every colour is
+  the light token value converted from OKLCH to sRGB. Re-derive from
+  styles/tokens.css if a token changes; never drift one here.
+
+    #eef3f6  color-bg-canvas
+    #f6fafb  color-bg-surface
+    #d9dfe2  color-border-default
+    #192124  color-fg-default
+    #384146  color-fg-soft
+    #59666b  color-fg-muted
+    #1d6a8a  color-bg-accent
 -->
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0%" stop-color="#04231a"></stop>
-  <stop offset="55%" stop-color="#00623a"></stop>
-  <stop offset="100%" stop-color="#00764d"></stop>
-</linearGradient>
-<linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0%" stop-color="#3eaf86"></stop>
-  <stop offset="100%" stop-color="#3eaf86" stop-opacity="0"></stop>
-</linearGradient>
-<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-  <path d="M64 0H0v64" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"></path>
-</pattern>
-</defs>
+<style>
+  .sans { font-family: "Hanken Grotesk", system-ui, sans-serif; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; letter-spacing: 1.5px; text-transform: uppercase; }
+</style>
 
-<rect width="1200" height="630" fill="url(#bg)"></rect>
-<rect width="1200" height="630" fill="url(#grid)"></rect>
+<rect width="1200" height="630" fill="#eef3f6"/>
 
-<!-- Lucide shield-check, the same glyph the page's header and hero lockup use,
-     scaled from its 24-unit box to 44 inside a 76px tile. -->
-<g transform="translate(80 96)">
-  <rect width="76" height="76" rx="18" fill="#ffffff" fill-opacity="0.14"></rect>
-  <g transform="translate(16 16) scale(1.8333)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-    <path d="m9 12 2 2 4-4"></path>
-  </g>
+<!-- masthead band, the same surface over canvas split the page draws -->
+<rect width="1200" height="112" fill="#f6fafb"/>
+<rect y="111" width="1200" height="1" fill="#d9dfe2"/>
+
+<!-- lockup: the official mark, never redrawn, at cap height beside live text -->
+<g transform="translate(80, 34) scale(0.6111)" fill="none" stroke="#192124" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <rect x="9" y="27" width="38" height="28" rx="3"/>
+  <path d="M9 30l19 14 19-14"/>
+  <circle cx="56" cy="14" r="7"/>
+  <circle cx="56" cy="14" r="2" fill="#192124" stroke="none"/>
 </g>
+<text class="sans" x="136" y="66" font-size="30" font-weight="600" letter-spacing="-0.3" fill="#192124">TrustHeader</text>
 
-<text x="184" y="130" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#3eaf86">IN DEVELOPMENT · EMAIL SECURITY</text>
-<text x="184" y="164" font-family="JetBrains Mono, ui-monospace, monospace" font-size="21" fill="#ffffff" fill-opacity="0.55">trustheader.app</text>
+<text class="mono" x="1120" y="61" text-anchor="end" font-size="14" font-weight="500" fill="#59666b">Self-hostable · under active development</text>
 
-<text x="80" y="330" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-2" fill="#ffffff">TrustHeader</text>
-<rect x="80" y="368" width="200" height="4" rx="2" fill="url(#rule)"></rect>
+<!-- headline, then the claim the product is built on -->
+<text class="sans" x="80" y="252" font-size="58" font-weight="600" letter-spacing="-1.5" fill="#192124">Ingest, assess, report</text>
+<text class="sans" x="80" y="322" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#192124">A skipped check is never a pass.</text>
 
-<text x="80" y="446" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="40" fill="#ffffff" fill-opacity="0.88">DMARC, TLS and email-authentication reporting.</text>
-<text x="80" y="502" font-family="JetBrains Mono, ui-monospace, monospace" font-size="23" fill="#3eaf86">DMARC · SPF · DKIM · DNSSEC · MTA-STS · TLS-RPT · DANE · BIMI</text>
+<!-- one accent rule, the only place the interactive colour appears -->
+<rect x="80" y="356" width="88" height="2" fill="#1d6a8a"/>
 
-<!-- The m7kni four-swatch brand device, in its fixed order. Same four colours
-     as the hero rule on the page: accent, product, chart-2, warn. -->
-<g transform="translate(80 548)">
-  <rect width="28" height="5" rx="2.5" fill="#3eaf86"></rect>
-  <rect x="32" width="28" height="5" rx="2.5" fill="#a486d6"></rect>
-  <rect x="64" width="28" height="5" rx="2.5" fill="#7ba7e8"></rect>
-  <rect x="96" width="28" height="5" rx="2.5" fill="#dcae5c"></rect>
-</g>
-<text x="80" y="588" font-family="Geist, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity="0.55">A project by m7kni</text>
+<text class="sans" x="80" y="424" font-size="24" fill="#384146">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports,</text>
+<text class="sans" x="80" y="460" font-size="24" fill="#384146">archives the original payload, and runs authentication and hygiene checks against it.</text>
+
+<rect x="80" y="548" width="1040" height="1" fill="#d9dfe2"/>
+<text class="mono" x="80" y="586" font-size="16" fill="#59666b">trustheader.app</text>
+<text class="mono" x="1120" y="586" text-anchor="end" font-size="16" fill="#59666b">DMARC · SPF · DKIM · DNSSEC · MTA-STS · TLS-RPT · DANE · BIMI</text>
 </svg>

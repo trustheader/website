@@ -1,16 +1,13 @@
-<section class="th-hero">
-  <div aria-hidden="true" class="th-hero__glow"></div>
-  <div class="th-shell th-hero__inner">
-    <div class="th-rule" aria-hidden="true">
-      <span class="th-rule__bar th-rule__bar--accent"></span>
-      <span class="th-rule__bar th-rule__bar--product"></span>
-      <span class="th-rule__bar th-rule__bar--chart"></span>
-      <span class="th-rule__bar th-rule__bar--warn"></span>
-    </div>
-    <h1 class="th-hero__title">Not found</h1>
-    <p class="th-hero__lead">That page does not exist. Nothing else is wrong.</p>
-    <div class="th-hero__actions">
-      <a class="th-btn th-btn--quiet" href="/">Back to the homepage</a>
-    </div>
+<!-- Body fragment. Reached only by someone mistyping a URL, so it is noindex
+     (pages.toml) but keeps the site chrome: whoever lands here needs a way
+     back. Same tokens, same type, same one quiet control as the landing page -
+     nothing here is a second design. -->
+
+<section class="th-shell th-notfound">
+  <p class="th-label th-notfound__code">Error 404</p>
+  <h1 class="th-hero__title">Not found</h1>
+  <p class="th-notfound__lead">That page does not exist. Nothing else is wrong.</p>
+  <div class="th-hero__actions">
+    <a class="th-btn" href="/">Back to the homepage</a>
   </div>
 </section>

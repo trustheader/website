@@ -74,7 +74,7 @@ class TestEveryPage(unittest.TestCase):
 class TestNoDeadLinks(unittest.TestCase):
     def test_no_placeholder_hrefs(self):
         """The design was drawn with href="#" on the buttons and the footer
-        links. Those surfaces are removed, not stubbed — a `#` link left behind
+        links. Those surfaces are removed, not stubbed - a `#` link left behind
         is a control that looks live and does nothing."""
         for page in manifest():
             with self.subTest(page=page["url"]):
@@ -88,60 +88,250 @@ class TestNoDeadLinks(unittest.TestCase):
                 self.assertIn(href, targets)
 
 
+def uncommented(relative: str) -> str:
+    """A stylesheet with its comment prose stripped.
+
+    Several rules below are stated as prohibitions, and every one of these
+    files explains its prohibition in a comment that names the banned thing.
+    Matching against the raw text would fail on the explanation."""
+    return re.sub(r"/\*.*?\*/", "", read(relative), flags=re.S)
+
+
+def markup(relative: str) -> str:
+    """A built page with its HTML comments stripped.
+
+    Same reason. The masthead comment cites the design system URL the mark was
+    copied from, which is a citation and not a fetch; a raw-text search for
+    that host would read it as one."""
+    return re.sub(r"<!--.*?-->", "", read(relative), flags=re.S)
+
+
 class TestDesignSystemRules(unittest.TestCase):
-    """Rules that come from the m7kni design system, not from this page."""
+    """This site is a consumer of the m7kni design system v2, not its own
+    design. https://design.m7kni.io/docs/adoption.md, "Consuming": a static
+    marketing page takes tokens plus CSS and never restates a colour value."""
 
-    def test_the_m7kni_wordmark_is_never_filtered(self):
-        """Inverting the wordmark turns its jade dot pink. The design system
-        ships a -reversed variant for dark surfaces instead. The header's
-        backdrop-filter is the one sanctioned use of a filter on this site."""
-        css = read("styles/trustheader.css")
-        body = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-        # `backdrop-filter` is the sanctioned one and is excluded by the
-        # leading [^-\w]: it blurs what is BEHIND the header and cannot touch
-        # the wordmark, which is in the footer. Any other filter can.
+    # The two pages the design covers, and the templates that compose them.
+    DESIGNED = (
+        "pages/index.html",
+        "pages/404.html",
+        "shared/base.html",
+        "shared/header.html",
+        "shared/footer.html",
+    )
+
+    def test_the_stylesheet_states_no_colour_of_its_own(self):
+        """A colour stated here is one the design system does not know about,
+        so it drifts from every other m7kni surface the moment either side
+        moves. The tokens are where a new colour goes; if the system has not
+        got it, that is a question for the system."""
+        body = uncommented("styles/trustheader.css")
+        self.assertEqual(
+            re.findall(r"#[0-9a-fA-F]{3,8}\b", body),
+            [],
+            "trustheader.css states a raw colour; put it in the design system instead",
+        )
+        # A computed colour is the same defect wearing a different hat.
+        # color-mix() is exempt: it derives from a token rather than replacing
+        # one, and FOUNDATIONS.md requires it for in-surface furniture.
+        for function in ("oklch(", "rgb(", "rgba(", "hsl(", "hsla("):
+            self.assertNotIn(function, body, f"trustheader.css computes a colour with {function}")
+
+    def test_no_filter_is_applied_to_anything(self):
+        """A CSS filter on a brand mark is the failure this pins. Inverting an
+        m7kni wordmark turns its jade dot pink, and the TrustHeader mark is
+        currentColor, so a filter would take it off the token palette entirely.
+        Nothing in this design needs one: there is no translucent chrome, so
+        not even backdrop-filter is sanctioned any more."""
+        body = uncommented("styles/trustheader.css")
         offenders = [
-            line.strip()
-            for line in body.splitlines()
-            if re.search(r"(^|[^-\w])filter\s*:", line)
+            line.strip() for line in body.splitlines() if re.search(r"[-\w]*filter\s*:", line)
         ]
-        self.assertEqual(offenders, [], "a filter declaration appeared outside backdrop-filter")
-        self.assertIn("backdrop-filter: blur(8px);", body)
+        self.assertEqual(offenders, [], "a filter declaration appeared in trustheader.css")
 
-    def test_the_footer_uses_the_no_tld_wordmark(self):
-        """m7kni is under a standing no-cross-advertising rule, so the .io and
-        .com wordmarks must not appear on a product site."""
+    def test_no_m7kni_wordmark_is_advertised(self):
+        """m7kni is under a standing no-cross-advertising rule. The design
+        draws the parent as a mono line of live text, so no wordmark asset is
+        referenced at all, and the .io and .com wordmarks must never be."""
+        for page in manifest():
+            html = read(page["output"])
+            with self.subTest(page=page["url"]):
+                self.assertIn("Made by M7KNI Ltd.", html)
+                for asset in ("logo-m7kni-plain", "logo-m7kni-com", "logo-m7kni-wordmark"):
+                    self.assertNotIn(asset, html, f"{asset} is referenced")
+
+    def test_the_brand_mark_is_the_official_one_everywhere_it_appears(self):
+        """Copied from https://design.m7kni.io/brand/trustheader/mark.svg and
+        never redrawn. Every lockup draws these four shapes and nothing else;
+        a lockup still carrying the v1 Lucide shield would be off-brand in a
+        way nobody looks for. The badge circle at 56,14 is the family
+        signature every m7kni mark carries."""
+        official = (
+            '<rect x="9" y="27" width="38" height="28" rx="3"/>',
+            '<path d="M9 30l19 14 19-14"/>',
+            '<circle cx="56" cy="14" r="7"/>',
+        )
+        for page in manifest():
+            html = read(page["output"])
+            for shape in official:
+                with self.subTest(page=page["url"], shape=shape):
+                    self.assertIn(shape, html)
+        for asset in ("favicon.svg", "og-trustheader.svg"):
+            source = read(f"assets/{asset}")
+            for shape in official:
+                with self.subTest(asset=asset, shape=shape):
+                    self.assertIn(shape, source)
+
+    def test_verdicts_are_shape_and_word_rather_than_colour_alone(self):
+        """FOUNDATIONS.md: semantics are shape plus word, never colour alone.
+        A reader who cannot separate the three status colours still has to be
+        able to read the table, and so does a greyscale render."""
         html = read("index.html")
-        self.assertIn("/assets/logo-m7kni-plain.svg", html)
-        self.assertNotIn("logo-m7kni-com", html)
-        self.assertNotIn("logo-m7kni-wordmark", html)
+        for marker in ("■ PASS", "◆ WARN", "● FAIL", "□ SKIPPED"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, html)
 
-    def test_no_root_basis_override(self):
-        """--m7-root-basis is a 0.8 correction for Material's 20px root. This
-        site's root is 16px, which is what the tokens are authored against;
-        applying the basis would shrink the whole type scale to 80%.
-
-        Comments are stripped first: the stylesheet's own header names the
-        token in order to say not to declare it."""
-        body = re.sub(r"/\*.*?\*/", "", read("styles/trustheader.css"), flags=re.S)
-        declarations = re.findall(r"--m7-root-basis\s*:[^;]*", body)
-        self.assertEqual(declarations, [])
-
-    def test_stylesheet_introduces_no_raw_colour(self):
-        """No invented palette. Every colour comes from a token; #fff on the
-        accent fill is the one literal the design sanctions, and it is not
-        currently used because no accent-filled control survived."""
-        css = read("styles/trustheader.css")
-        body = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-        found = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{3,8}\b", body)}
-        self.assertLessEqual(found, {"#fff", "#ffffff"}, f"raw colours in trustheader.css: {found}")
-
-    def test_the_hero_rule_keeps_its_four_colours_in_order(self):
-        """The four-swatch device is the m7kni signature and the same four
-        colours reappear as the feature-card top rules and on the OG card."""
+    def test_a_skipped_check_is_treated_as_neither_pass_nor_fail(self):
+        """The product's central claim, drawn rather than asserted: the skipped
+        row and the skipped stat are dimmed and set back onto the canvas, and
+        the panel spells out why. Losing the treatment turns the page's own
+        argument into a colour choice nobody has to keep."""
         html = read("index.html")
-        order = re.findall(r"th-rule__bar th-rule__bar--(\w+)", html)
-        self.assertEqual(order[:4], ["accent", "product", "chart", "warn"])
+        self.assertIn("th-find--skipped", html)
+        self.assertIn("th-stat--skipped", html)
+        self.assertIn("which is not the same as passing", html)
+        self.assertIn("A skipped check is never a pass.", html)
+
+    def test_the_pages_carry_no_inline_style_attribute(self):
+        """The Claude Design export inlines every declaration. Shipping that
+        leaves the design unmaintainable and, more to the point, unthemeable:
+        an inline value cannot respond to prefers-color-scheme."""
+        for page in manifest():
+            with self.subTest(page=page["url"]):
+                self.assertEqual(
+                    re.findall(r'<[^>]+\sstyle="[^"]*"', read(page["output"])),
+                    [],
+                    f"{page['url']} has an inline style attribute",
+                )
+
+    def test_the_pages_use_only_a_spaced_hyphen(self):
+        """No em dash, no en dash, anywhere this site publishes. Checked in the
+        sources AND in the built pages, because the manifest supplies the
+        <title> and a dash there never appears in any page fragment."""
+        for dash in ("—", "–"):
+            for source in self.DESIGNED + ("pages.toml",):
+                with self.subTest(dash=dash, source=source):
+                    self.assertNotIn(dash, (ROOT / source).read_text(encoding="utf-8"))
+            for page in manifest():
+                with self.subTest(dash=dash, page=page["url"]):
+                    self.assertNotIn(dash, read(page["output"]))
+
+    def test_the_type_is_self_hosted_and_the_v1_face_is_gone(self):
+        """No visitor is handed to a third party to render the page. The design
+        system permits a static site to link design.m7kni.io/fonts.css
+        directly; this site does not, and the CSP's `font-src 'self'` would
+        block it anyway. Geist was the v1 face: a leftover copy is a font
+        nothing references, shipped on every deploy."""
+        for page in manifest():
+            html = markup(page["output"])
+            for host in ("fonts.googleapis.com", "fonts.gstatic.com", "design.m7kni.io"):
+                with self.subTest(page=page["url"], host=host):
+                    self.assertNotIn(host, html, f"{page['url']} fetches type from {host}")
+        for face in (
+            "hanken-grotesk-latin.woff2",
+            "hanken-grotesk-latin-ext.woff2",
+            "jetbrains-mono-latin.woff2",
+            "jetbrains-mono-latin-ext.woff2",
+        ):
+            with self.subTest(face=face):
+                self.assertIn(face, read("styles/fonts.css"))
+                self.assertTrue(
+                    (SITE / "fonts" / face).is_file(),
+                    f"fonts.css names {face} and the build does not produce it",
+                )
+        for gone in ("Geist-Variable.woff2", "JetBrainsMono-Variable.woff2"):
+            with self.subTest(gone=gone):
+                self.assertFalse((SITE / "fonts" / gone).exists())
+
+
+class TestTheme(unittest.TestCase):
+    """Light is the default and dark is first-class, both AA, both from the
+    tokens alone. FOUNDATIONS.md fixes that; this pins how it is wired."""
+
+    def test_the_tokens_are_vendored_with_both_themes(self):
+        tokens = read("styles/tokens.css")
+        self.assertIn(":root {", tokens)
+        self.assertIn('[data-theme="dark"] {', tokens)
+        self.assertIn("--color-bg-accent:", tokens)
+
+    def test_dark_is_reachable_without_restating_a_single_token(self):
+        """tokens.css keys dark off [data-theme="dark"] for apps that ship a
+        toggle. This site has none, so tokens-auto-dark.css restates that block
+        under prefers-color-scheme - and it has to be a copy, because a media
+        query cannot set an attribute and CSS cannot re-apply another rule's
+        declarations.
+
+        Compared declaration by declaration rather than by eye: a token added
+        upstream that the copy misses is dark in one place and light in the
+        other, and nothing else would notice."""
+        block = re.search(
+            r'\[data-theme="dark"\]\s*\{(.*?)\n\}', read("styles/tokens.css"), re.S
+        )
+        assert block is not None, "tokens.css has no dark block"
+        mirrored = re.search(
+            r"@media \(prefers-color-scheme: dark\) \{\s*"
+            r':root:not\(\[data-theme="light"\]\)\s*\{(.*?)\n  \}',
+            read("styles/tokens-auto-dark.css"),
+            re.S,
+        )
+        assert mirrored is not None, "tokens-auto-dark.css has no mirrored block"
+
+        def declarations(text: str) -> dict[str, str]:
+            return dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", text))
+
+        self.assertEqual(declarations(mirrored.group(1)), declarations(block.group(1)))
+        self.assertGreater(len(declarations(block.group(1))), 0)
+
+    def test_the_stylesheets_load_in_the_order_they_depend_on(self):
+        """tokens.css declares the light palette on :root, tokens-auto-dark.css
+        re-points it and must come after, and trustheader.css maps onto both
+        and must come last. Any other order silently drops a layer."""
+        for page in manifest():
+            order = re.findall(r'<link rel="stylesheet" href="/styles/([^"]+)">', read(page["output"]))
+            with self.subTest(page=page["url"]):
+                self.assertEqual(
+                    order,
+                    ["tokens.css", "tokens-auto-dark.css", "fonts.css", "trustheader.css"],
+                )
+
+    def test_the_page_declares_both_schemes(self):
+        """`light` alone was honest while the design was drawn light only. With
+        dark wired, it would tell the browser to keep form controls and
+        scrollbars light against a dark page."""
+        for page in manifest():
+            with self.subTest(page=page["url"]):
+                self.assertIn(
+                    '<meta name="color-scheme" content="light dark">', read(page["output"])
+                )
+
+    def test_motion_stays_inside_the_systems_band_and_collapses_on_request(self):
+        """FOUNDATIONS.md: 120-200ms, ease-out, no bounce. The duration tokens
+        are the only durations, and smooth scrolling is neither a transition
+        nor an animation, so a blanket duration override misses it."""
+        body = uncommented("styles/trustheader.css")
+        durations = set(re.findall(r"transition:[^;]*?(--duration-[\w-]+)", body))
+        self.assertTrue(durations, "no transition uses a duration token")
+        self.assertLessEqual(durations, {"--duration-fast", "--duration-base", "--duration-slow"})
+        # 0ms is the reduced-motion collapse, which is the required behaviour
+        # rather than a duration choice. Any other literal is a value the
+        # system did not pick, and drifts out of the 120-200ms band unnoticed.
+        self.assertEqual(
+            [d for d in re.findall(r"\b\d+m?s\b", body) if d != "0ms"],
+            [],
+            "a hand-written duration",
+        )
+        self.assertIn("prefers-reduced-motion: reduce", body)
+        self.assertIn("scroll-behavior: auto", body)
 
 
 class TestDiscoverySurface(unittest.TestCase):
@@ -164,7 +354,7 @@ class TestDiscoverySurface(unittest.TestCase):
     def test_publishers_reference_one_organization_entity(self):
         """A repeated inline publisher stub is two anonymous nodes that no
         consumer can join up. One @id-addressed Organization, referenced by
-        both, is one entity — and it is the same node m7kni.com publishes."""
+        both, is one entity - and it is the same node m7kni.com publishes."""
         blocks = [
             json.loads(b)
             for b in re.findall(
@@ -174,8 +364,8 @@ class TestDiscoverySurface(unittest.TestCase):
             )
         ]
         # Counted, not dict-collapsed: two Organization nodes would overwrite
-        # each other in a {type: node} mapping and the duplicate — which is
-        # exactly the "two anonymous entities" failure this pins — would pass.
+        # each other in a {type: node} mapping and the duplicate - which is
+        # exactly the "two anonymous entities" failure this pins - would pass.
         orgs = [b for b in blocks if b["@type"] == "Organization"]
         self.assertEqual(len(orgs), 1, "there must be exactly one Organization node")
         org_id = orgs[0]["@id"]
@@ -244,7 +434,7 @@ class TestSecurityHeaders(unittest.TestCase):
 
     def test_headers_file_is_not_served_as_an_asset(self):
         """Cloudflare parses _headers out of the asset directory rather than
-        serving it, so its presence in site/ is correct — this only pins that
+        serving it, so its presence in site/ is correct - this only pins that
         it is where the parser looks, at the asset root."""
         self.assertTrue((SITE / "_headers").is_file())
 
@@ -272,7 +462,7 @@ class TestGeneratedSurface(unittest.TestCase):
 
     def test_the_og_png_ships_and_is_the_declared_size(self):
         """A mis-sized image is silently downgraded to a small card. The PNG is
-        what ships — social unfurlers do not render SVG."""
+        what ships - social unfurlers do not render SVG."""
         png = SITE / "assets" / "og-trustheader.png"
         self.assertTrue(png.is_file(), "run scripts/render-images.sh")
         # PNG IHDR: 8-byte signature, 4-byte length, 4-byte type, then w/h.

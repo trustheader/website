@@ -1,14 +1,22 @@
 <footer class="th-footer">
   <div class="th-shell th-footer__inner">
-    <!-- logo-m7kni-plain.svg: the mark with NO TLD. Never the .io or .com
-         wordmark here — m7kni is under a standing no-cross-advertising rule —
-         and never CSS-filter or invert any wordmark: inverting turns its jade
-         dot pink. The design system ships a -reversed variant for dark
-         surfaces instead. -->
-    <img class="th-footer__wordmark" src="/assets/logo-m7kni-plain.svg" alt="m7kni" width="58" height="17">
-    <!-- The design drew Documentation / Source / Contact here. All three are
-         dropped: the repository is private, there is no docs site, and there is
-         no intake address to publish. See AGENTS.md, deviation 2. -->
-    <p class="th-footer__legal">M7KNI LTD</p>
+    <!-- mark-small.svg, the stroke-4 variant, which brand/construction.md says
+         is the one to use at 24px and below. Same drawing as the masthead's,
+         thicker so it holds at this size. -->
+    <span class="th-lockup">
+      <span class="th-lockup__mark">
+        <svg width="20" height="20" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" role="img" aria-label="TrustHeader mark"><rect x="9" y="27" width="38" height="28" rx="3"/><path d="M9 30l19 14 19-14"/><circle cx="56" cy="14" r="7"/><circle cx="56" cy="14" r="2" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="th-lockup__name">TrustHeader</span>
+    </span>
+    <!-- The attribution is live text, not the m7kni wordmark. m7kni is under a
+         standing no-cross-advertising rule, and the design draws the parent as
+         a mono line rather than a second brand mark. The .io and .com
+         wordmarks must never appear on a product site; a contract test pins
+         that they do not. -->
+    <div class="th-footer__meta">
+      <p>trustheader.app</p>
+      <p>Made by M7KNI Ltd.</p>
+    </div>
   </div>
 </footer>

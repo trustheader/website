@@ -1,22 +1,21 @@
-<header class="th-header">
-  <div class="th-shell th-header__inner">
-    <a class="th-brand" href="/#top">
-      <!-- Lucide shield-check, per the design. NOT the product mark from
-           assets/products/trustheader.svg — that mark is rose (--color-house,
-           "an m7kni product" in wayfinding contexts) and the design puts the
-           jade brand accent on the header lockup. The rose mark is the
-           favicon, where wayfinding is exactly the job. -->
-      <span class="th-brand__mark">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+<header class="th-masthead">
+  <div class="th-shell th-masthead__inner">
+    <!-- The official TrustHeader mark, copied verbatim from the design system
+         at https://design.m7kni.io/brand/trustheader/mark.svg. Never redrawn
+         and never recoloured: it is `fill:none; stroke:currentColor`, so the
+         lockup's own colour drives it in both themes. The 16x16 badge at
+         top-right (centre 56,14) is the family signature every m7kni mark
+         carries - see brand/construction.md.
+
+         There is no nav. The design draws a lockup and a status line, and the
+         page is one screen with one in-page anchor; a two-item nav bar would
+         be chrome invented for the sake of having chrome. -->
+    <span class="th-lockup">
+      <span class="th-lockup__mark">
+        <svg width="30" height="30" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" role="img" aria-label="TrustHeader mark"><rect x="9" y="27" width="38" height="28" rx="3"/><path d="M9 30l19 14 19-14"/><circle cx="56" cy="14" r="7"/><circle cx="56" cy="14" r="2" fill="currentColor" stroke="none"/></svg>
       </span>
-      <span class="th-brand__name">TrustHeader</span>
-    </a>
-    <!-- The design's third nav item was a "Request access" pill. Removed with
-         the rest of the intake surface: there is nothing shippable to request.
-         See AGENTS.md, deviation 1. -->
-    <nav class="th-nav" aria-label="Primary">
-      <a class="th-nav__link" href="/#features">Features</a>
-      <a class="th-nav__link" href="/#principles">How it works</a>
-    </nav>
+      <span class="th-lockup__name">TrustHeader</span>
+    </span>
+    <p class="th-label th-masthead__status">Self-hostable · under active development</p>
   </div>
 </header>

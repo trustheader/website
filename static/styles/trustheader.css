@@ -1,572 +1,832 @@
-/* TrustHeader — trustheader.app.
+/* TrustHeader - trustheader.app.
  *
- * tokens.css holds the m7kni design system; this file is the only place that
- * composes it. No raw hex and no invented scale: if the system has a token,
- * use it. One literal is sanctioned by the design — #fff for text on the
- * accent fill, which is what --text-on-accent resolves to anyway.
+ * The only stylesheet this site authors. tokens.css and tokens-auto-dark.css
+ * hold the m7kni design system v2 palette and scale, fonts.css holds the two
+ * brand faces, and everything below composes them.
  *
- * Every value below is transcribed from the frozen design,
- * MarketingPage.dc.html. Where the design wrote a rem value that a token
- * already names exactly (0.5rem = --radius-lg, 0.75rem = --radius-xl,
- * 1rem = --radius-2xl) the token is used, because the design was authored
- * against the same scale and a literal there would silently stop tracking it.
+ * NO COLOUR IS STATED HERE. Not a hex, not an oklch(), not an rgb(). Every
+ * colour is a var(--color-*) from tokens.css, and a contract test fails the
+ * build on a literal. A colour the page needs and the tokens do not have is a
+ * question for the design system, not a local addition - if one is ever
+ * derived here it goes through color-mix() against a token, which
+ * FOUNDATIONS.md requires so in-surface furniture survives every row state.
  *
- * The root here is 16px, which is what the tokens are authored against, so
- * --m7-root-basis stays at its default of 1. Do NOT add a basis declaration:
- * that correction exists for Material's 20px root, and applying it here would
- * shrink the whole type scale to 80%.
+ * v2 tokens.css is custom properties and nothing else - no reset, no base
+ * layer, no body rule. Unlike v1 it does NOT supply border-box, the body
+ * colour and family, link colour or :focus-visible, so this file does. Do not
+ * delete those blocks expecting the token file to cover them.
  *
- * tokens.css (base.css) already provides the border-box reset, body colour and
- * family, link colour and hover, :focus-visible, the press scale and the
- * transition set. Everything below is what it does not.
+ * Values come from the Claude Design artboards in the "TrustHeader Marketing
+ * Site" project: TrustHeaderPage.dc.html at 1440 and TrustHeaderPageMobile
+ * .dc.html at 390. The artboards inline every declaration; nothing here is
+ * inline, because an inline value cannot respond to a theme. Where the two
+ * artboards give a size at each width, the value between them is a linear
+ * clamp() rather than a breakpoint step.
+ *
+ * Type above the token scale (52 / 34 / 26 / 20 / 18px display sizes) is
+ * marketing display type and is drawn that way; the token scale
+ * (10 / 11 / 12.5 / 13.5 / 15 / 18 / 24) carries everything else.
  */
 
-@font-face {
-  font-family: "Geist";
-  src: url("/fonts/Geist-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* ── Reset and page ───────────────────────────────────────────────────── */
 
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2-variations");
-  font-weight: 100 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ── Page ─────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
 
-/* base.css sets the family, colour and background but not this. */
-body { margin: 0; }
-
-/* The sticky header is 60px tall, so an anchor target landing flush to the top
-   sits behind it. The design does not draw this; a page with in-page nav links
-   needs it. */
-#top,
-#features,
-#principles { scroll-margin-top: 60px; }
+body {
+  margin: 0;
+  background: var(--color-bg-canvas);
+  color: var(--color-fg-default);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
 
 img { max-width: 100%; }
 
 svg { display: block; }
 
-.th-shell { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+a { color: var(--color-bg-accent); text-decoration: none; }
 
-/* tokens.css collapses animation and transition duration under
-   prefers-reduced-motion. Smooth scrolling is neither, so it is switched off
-   explicitly. */
+a:hover { color: var(--color-accent-hover); }
+
+:focus-visible {
+  outline: 2px solid var(--color-bg-accent);
+  outline-offset: 2px;
+}
+
+/* The masthead does not stick, so an anchor target does not land behind it.
+   This is the browser's own breathing room, not a header correction. */
+[id] { scroll-margin-top: var(--space-4); }
+
+/* Motion is 120-200ms ease-out everywhere, per FOUNDATIONS.md. Reduced motion
+   collapses all of it, smooth scrolling included - scroll-behavior is neither
+   a transition nor an animation, so a blanket duration override misses it. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* ── Shell ────────────────────────────────────────────────────────────── */
+
+/* 1120px content, 32px gutters, matching the 1440 artboard. The gutter drops
+   to 20px on the narrow layout, which is what the 390 artboard draws. */
+:root { --th-gutter: var(--space-8); }
+
+.th-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: var(--th-gutter);
+  padding-right: var(--th-gutter);
 }
 
 /* ── Shared type ──────────────────────────────────────────────────────── */
 
-.th-eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
+/* Mono, uppercase, tracked. The micro-label is the system's smallest voice and
+   it is always machine text. */
+.th-label {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-accent);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-fg-muted);
 }
+
+.th-mono { font-family: var(--font-family-mono); }
+
+.th-eyebrow { margin: 0 0 var(--space-4); }
 
 .th-h2 {
-  margin: 0.75rem 0 0;
-  font-size: 2.25rem;
-  line-height: 1.15;
+  margin: 0;
+  font-size: clamp(26px, 1.1vw + 21.7px, 34px);
+  line-height: 1.12;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.02em;
-  font-weight: 700;
-  color: var(--color-ink);
 }
 
-.th-lead {
-  margin: 1rem 0 0;
-  max-width: 62ch;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  color: var(--color-ink-faint);
+.th-section-lead {
+  margin: var(--space-4) 0 0;
+  font-size: clamp(14px, 0.14vw + 13.5px, 15px);
+  color: var(--color-fg-soft);
+  max-width: 660px;
+  text-wrap: pretty;
 }
 
-/* The steps column sets its lead a size down — it sits in a narrow column
-   beside the grid, not across the full shell. */
-.th-lead--tight {
-  max-width: none;
-  font-size: 1rem;
-  line-height: 1.65;
+/* ── Masthead ─────────────────────────────────────────────────────────── */
+
+.th-masthead {
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
 }
 
-/* ── Buttons ──────────────────────────────────────────────────────────── */
-
-.th-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: var(--radius-xl);
-  padding: 0.75rem 1.5rem;
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-}
-
-.th-btn--quiet {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-ink);
-}
-
-.th-btn--quiet:hover {
-  border-color: var(--color-border-hover);
-  color: var(--color-ink);
-}
-
-/* ── Header ───────────────────────────────────────────────────────────── */
-
-.th-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: color-mix(in oklab, var(--color-surface) 88%, transparent);
-  /* The one filter on this site. Never CSS-filter or invert the m7kni
-     wordmark in the footer — inverting turns its jade dot pink. */
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.th-header__inner {
-  height: 60px;
+.th-masthead__inner {
+  min-height: 76px;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  justify-content: space-between;
+  gap: var(--space-6);
 }
 
-.th-brand {
+/* Mark plus live text, never an outlined-text SVG lockup - brand/
+   construction.md. The wordmark is semibold at the mark's cap height. */
+.th-lockup {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  text-decoration: none;
+  gap: var(--space-3);
+  color: var(--color-fg-default);
 }
 
-.th-brand__mark {
-  height: 28px;
-  width: 28px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-lg);
-  background: var(--color-accent-light);
-  color: var(--color-accent);
+.th-lockup__mark { flex: none; }
+
+.th-lockup__name {
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
 }
 
-.th-brand__name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.th-nav {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-left: auto;
-}
-
-.th-nav__link {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-ink-light);
-  text-decoration: none;
-}
-
-.th-nav__link:hover { color: var(--color-ink); }
+.th-masthead__status { margin: 0; }
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 
-.th-hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.th-hero__glow {
-  position: absolute;
-  top: -320px;
-  right: -220px;
-  width: 780px;
-  height: 780px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--color-accent-subtle) 0%, transparent 70%);
-  /* Decorative and larger than the viewport on a phone. The section clips it,
-     but it must never become a scroll target or a pointer surface. */
-  pointer-events: none;
-}
-
-.th-hero__inner {
-  position: relative;
-  padding-top: 88px;
-  padding-bottom: 80px;
-}
-
-.th-rule {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 1.5rem;
-}
-
-.th-rule__bar {
-  width: 28px;
-  height: 4px;
-  border-radius: 2px;
-  display: block;
-}
-
-.th-rule__bar--accent  { background: var(--color-accent); }
-.th-rule__bar--product { background: var(--color-accent-product); }
-.th-rule__bar--chart   { background: var(--color-chart-2); }
-.th-rule__bar--warn    { background: var(--color-warn); }
-
-.th-hero__lockup {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.th-hero__mark {
-  height: 52px;
-  width: 52px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.875rem;
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-}
+.th-hero { padding-top: 88px; }
 
 .th-hero__title {
   margin: 0;
-  font-size: 60px;
-  line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--color-ink);
-  max-width: 20ch;
+  font-size: clamp(34px, 2.47vw + 24.4px, 52px);
+  line-height: 1.04;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.025em;
+  max-width: 720px;
 }
 
 .th-hero__lead {
-  margin: 1.5rem 0 0;
-  max-width: 60ch;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  color: var(--color-ink-light);
+  margin: var(--space-6) 0 0;
+  font-size: clamp(15px, 0.41vw + 13.4px, 18px);
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+  max-width: 700px;
+  text-wrap: pretty;
+}
+
+/* The honesty guarantee. Claim on the left, the qualification beside it. */
+.th-guarantee {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  margin: 40px 0 0;
+  padding: var(--space-6) 0 0;
+  border-top: 1px solid var(--color-border-default);
+  max-width: 940px;
+}
+
+.th-guarantee__claim {
+  margin: 0;
+  font-size: clamp(16px, 0.27vw + 14.9px, 18px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  flex: 0 0 300px;
+}
+
+.th-guarantee__detail {
+  margin: 0;
+  color: var(--color-fg-muted);
+  max-width: 520px;
+  text-wrap: pretty;
 }
 
 .th-hero__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 0;
 }
 
-/* ── Features ─────────────────────────────────────────────────────────── */
-
-.th-features {
-  background: var(--color-canvas);
-  padding: 88px 0;
-}
-
-.th-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.5rem;
-  margin-top: 2.5rem;
-}
-
-.th-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  padding: 2rem;
-  box-shadow: var(--shadow-panel);
-}
-
-.th-card__rule {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  display: block;
-}
-
-.th-card__head {
-  display: flex;
+/* The one control on the page. Quiet by construction: the accent is the
+   colour that means "interactive", so it is the text, not the fill. */
+.th-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-bg-accent);
+  background: var(--color-bg-surface);
+  transition:
+    background var(--duration-base) ease-out,
+    border-color var(--duration-base) ease-out;
 }
 
-.th-card__mark {
-  height: 44px;
-  width: 44px;
-  flex-shrink: 0;
+.th-btn:hover {
+  color: var(--color-bg-accent);
+  background: var(--color-bg-accent-soft);
+  border-color: var(--color-bg-accent);
+}
+
+/* ── Assessment panel ─────────────────────────────────────────────────── */
+
+.th-assessment {
+  padding-top: 56px;
+  padding-bottom: 96px;
+}
+
+.th-panel {
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
+}
+
+.th-panel__head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-xl);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border-default);
 }
 
-.th-card__kicker {
+.th-panel__label { margin: 0 0 var(--space-2); }
+
+.th-panel__subject {
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.th-panel__when {
+  color: var(--color-fg-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.th-panel__when::before { content: " · "; }
+
+/* Divided cells, not card tiles - FOUNDATIONS.md, "Structure". */
+.th-stats {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-raised);
+}
+
+.th-stat {
+  padding: var(--space-2) 18px var(--space-3);
+  min-width: 76px;
+}
+
+.th-stat + .th-stat { border-left: 1px solid var(--color-border-default); }
+
+.th-stat__label {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-2xs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-muted);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-fg-muted);
 }
 
-.th-card__title {
-  margin: 2px 0 0;
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-  font-weight: 600;
-  color: var(--color-ink);
+.th-stat__value {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
-.th-card__body {
-  margin: 1.25rem 0 0;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--color-ink-light);
+.th-stat--ok .th-stat__value { color: var(--color-status-ok); }
+
+.th-stat--warn .th-stat__value { color: var(--color-status-warn); }
+
+.th-stat--fail .th-stat__value { color: var(--color-status-fail); }
+
+/* Skipped is dimmed and set back onto the canvas on purpose: it is not a
+   result, and it must never read as one. Same treatment on its row below. */
+.th-stat--skipped {
+  min-width: 88px;
+  background: var(--color-bg-canvas);
 }
 
-.th-checks {
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
+.th-stat--skipped .th-stat__value { color: var(--color-fg-muted); }
+
+/* ── Findings table ───────────────────────────────────────────────────── */
+
+.th-find {
+  display: grid;
+  grid-template-columns: 210px 200px 132px minmax(0, 1fr);
+  gap: 0 var(--space-5);
+  align-items: center;
+  padding: 0 var(--space-6);
+  min-height: 46px;
+  border-bottom: 1px solid var(--color-border-default);
+  transition: background var(--duration-fast) ease-out;
+}
+
+.th-find--head {
+  height: 34px;
+  min-height: 0;
+  background: var(--color-bg-canvas);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-fg-muted);
+}
+
+.th-find:not(.th-find--head):not(.th-find--skipped):hover {
+  background: var(--color-bg-hover);
+}
+
+.th-find__domain {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+.th-find__check {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-soft);
+}
+
+/* Shape AND word, never colour alone. A reader who cannot separate the three
+   status colours still reads the table. */
+.th-find__verdict {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.th-find__verdict--ok { color: var(--color-status-ok); }
+
+.th-find__verdict--warn { color: var(--color-status-warn); }
+
+.th-find__verdict--fail { color: var(--color-status-fail); }
+
+.th-find__verdict--skipped { color: var(--color-fg-muted); }
+
+.th-find__note {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+/* A pass needs no derivation. An empty cell holds a wide-layout column open
+   and nothing else, so it is removed once the rows stack. */
+.th-find__note:empty { display: none; }
+
+/* The head row's narrow-layout label, and only that. */
+.th-find__stacked-label { display: none; }
+
+/* Every row of the table carries the same dim, canvas-set treatment for a
+   check that could not run. */
+.th-find--skipped {
+  background: var(--color-bg-canvas);
+  color: var(--color-fg-muted);
+}
+
+.th-find--skipped .th-find__domain,
+.th-find--skipped .th-find__check { color: var(--color-fg-muted); }
+
+/* The claim spelled out, so the row above cannot be misread as a pass. */
+.th-skipped-note {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-5);
+  align-items: baseline;
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-bg-canvas);
+  border-bottom: 1px solid var(--color-border-default);
 }
 
-/* Each <li> is a flex row of exactly TWO children: the tick and a single
-   text span. The markup must keep that span — a bare text node beside an
-   inline <code> makes the code its own flex item, which then cannot shrink
-   below its min-content (a URL has no break opportunity), so the card, its
-   grid column and finally the page all overflow. That is not a styling
-   nit: it took the whole page off the right edge of a phone. */
-.th-checks li {
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-ink-light);
+.th-skipped-note__label { flex: 0 0 96px; }
+
+.th-skipped-note__body {
+  margin: 0;
+  color: var(--color-fg-soft);
+  max-width: 760px;
+  text-wrap: pretty;
 }
 
-.th-checks__tick {
-  margin-top: 2px;
-  flex-shrink: 0;
-  display: flex;
+.th-panel__foot {
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
 }
 
-/* min-width:0 defeats the flex item's automatic min-content floor, so the
-   text can wrap instead of widening its container. */
-.th-checks__text { min-width: 0; }
+/* ── Ruled rows: surfaces and steps ───────────────────────────────────── */
 
-.th-checks code {
-  font-size: 0.8125rem;
-  color: var(--color-ink);
-  /* A path or a method+path has no natural break opportunity. Without this it
-     sets its own container's minimum width. */
-  overflow-wrap: anywhere;
+.th-surfaces {
+  border-top: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
+  padding-top: 80px;
+  padding-bottom: 88px;
 }
-
-/* Per-card accent. The three colours are the first three bars of the hero
-   rule, in order — the rule is what tells you these are a set. */
-.th-card--accent  .th-card__rule   { background: var(--color-accent); }
-.th-card--accent  .th-card__mark   { background: var(--color-accent-light); color: var(--color-accent); }
-.th-card--accent  .th-checks__tick { color: var(--color-accent); }
-
-.th-card--product .th-card__rule   { background: var(--color-accent-product); }
-.th-card--product .th-card__mark   { background: var(--color-accent-product-light); color: var(--color-accent-product); }
-.th-card--product .th-checks__tick { color: var(--color-accent-product); }
-
-/* chart-2 has no -light companion in the system, so the design mixes its own
-   tint at the same 14% the step marks use. Do not substitute a token that
-   does not exist. */
-.th-card--chart   .th-card__rule   { background: var(--color-chart-2); }
-.th-card--chart   .th-card__mark   { background: color-mix(in oklab, var(--color-chart-2) 14%, transparent); color: var(--color-chart-2); }
-.th-card--chart   .th-checks__tick { color: var(--color-chart-2); }
-
-/* ── Steps ────────────────────────────────────────────────────────────── */
 
 .th-steps {
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  padding: 88px 0;
+  padding-top: 80px;
+  padding-bottom: 88px;
 }
 
-.th-steps__inner {
+/* Rules and hairlines, one container level fewer than feels natural. The
+   opening rule of each sequence is the strong border; the closing one is too,
+   so the block reads as a bounded run rather than a list that stops. */
+.th-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 3rem;
   align-items: start;
+  gap: 0 var(--space-12);
+  border-top: 1px solid var(--color-border-default);
 }
 
-.th-steps__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
+.th-row--first {
+  margin-top: 48px;
+  border-top: 1px solid var(--color-border-strong);
 }
 
-/* The design writes both of these tracks as auto-fit minmax(320px, 1fr), which
-   splits the shell evenly and leaves the right column ~530px — enough for two
-   220px step cards, not three. The section is called "Three steps" and is
-   drawn as a row of three, so the even split is not what it means.
-   Constraining the text column to 300px leaves 724px, which fits three 220px
-   cards and their two 20px gaps with room to spare. Only above 1024px: below
-   that the auto-fit stack is right. */
-@media (min-width: 1024px) {
-  .th-steps__inner { grid-template-columns: minmax(260px, 300px) 1fr; }
+.th-row--last { border-bottom: 1px solid var(--color-border-strong); }
+
+.th-row__index {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
 }
+
+.th-surface {
+  grid-template-columns: 64px minmax(0, 1.05fr) minmax(0, 0.95fr);
+  padding: 36px 0 var(--space-8);
+}
+
+.th-surface__kicker { margin: 0 0 var(--space-2); }
+
+.th-surface__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.th-surface__body {
+  margin: var(--space-3) 0 0;
+  color: var(--color-fg-soft);
+  max-width: 460px;
+  text-wrap: pretty;
+}
+
+/* A ruled list, not ticks in a card. */
+.th-facts {
+  display: flex;
+  flex-direction: column;
+}
+
+.th-facts p {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.th-facts p:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.th-facts p:last-child { padding-bottom: 0; }
+
+.th-facts .th-mono { font-size: var(--font-size-sm); }
 
 .th-step {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-panel);
-}
-
-.th-step__mark {
-  height: 36px;
-  width: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-lg);
+  grid-template-columns: 64px minmax(0, 320px) minmax(0, 1fr);
+  padding: var(--space-8) 0;
 }
 
 .th-step__title {
-  margin: 1rem 0 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-ink);
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
 }
 
 .th-step__body {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--color-ink-faint);
+  margin: 0;
+  color: var(--color-fg-soft);
+  max-width: 560px;
+  text-wrap: pretty;
 }
 
-.th-step--accent  .th-step__mark { background: color-mix(in oklab, var(--color-accent) 14%, transparent);         color: var(--color-accent); }
-.th-step--product .th-step__mark { background: color-mix(in oklab, var(--color-accent-product) 14%, transparent); color: var(--color-accent-product); }
-.th-step--chart   .th-step__mark { background: color-mix(in oklab, var(--color-chart-2) 14%, transparent);        color: var(--color-chart-2); }
-
-/* ── Status band ──────────────────────────────────────────────────────── */
+/* ── Development-status band ──────────────────────────────────────────── */
 
 .th-status {
-  background: var(--color-canvas);
-  padding: 72px 0;
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-on-inverse);
 }
 
-.th-status__band {
+.th-status__inner {
+  padding-top: var(--space-16);
+  padding-bottom: 68px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  gap: var(--space-16);
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1.5rem;
-  background: var(--color-accent-subtle);
-  border: 1px solid color-mix(in oklab, var(--color-accent) 22%, transparent);
-  border-radius: var(--radius-2xl);
-  padding: 2.25rem;
 }
 
 .th-status__title {
   margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-  color: var(--color-ink);
+  font-size: clamp(21px, 0.69vw + 18.3px, 26px);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+  max-width: 460px;
 }
 
+/* Measured against the inverse surface at 8.1:1 in light and 8.2:1 in dark, so
+   it clears AA as body text. Opacity rather than a second foreground token
+   because the design system has one on-inverse ink and inventing a muted
+   variant here is exactly the local addition the token rules forbid. */
 .th-status__body {
-  margin: 8px 0 0;
-  font-size: 1rem;
-  color: var(--color-ink-light);
+  margin: 0;
+  opacity: 0.78;
+  max-width: 460px;
+  text-wrap: pretty;
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
 
 .th-footer {
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
 }
 
 .th-footer__inner {
-  padding-top: 2rem;
-  padding-bottom: 2rem;
+  min-height: 68px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
-.th-footer__wordmark {
-  height: 17px;
-  width: auto;
-  display: block;
+.th-footer .th-lockup__name { font-size: var(--font-size-md); }
+
+.th-footer__meta {
+  display: flex;
+  gap: var(--space-6);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-fg-muted);
 }
 
-.th-footer__legal {
-  margin: 0;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  color: var(--color-muted);
+.th-footer__meta p { margin: 0; }
+
+/* ── Not found ────────────────────────────────────────────────────────── */
+
+.th-notfound {
+  padding-top: 88px;
+  padding-bottom: 120px;
 }
 
-/* ── Narrow viewports ─────────────────────────────────────────────────── */
-
-/* The design is drawn at one desktop width and does not specify a phone
-   layout. Only two things actually break below ~600px: the 60px display title,
-   which overflows, and the 88px section rhythm, which wastes a third of a
-   phone screen. Nothing else is changed — the grids are all auto-fit and
-   collapse on their own. */
-@media (max-width: 640px) {
-  /* Both grids are auto-fit minmax(320px, 1fr) per the design. The shell eats
-     48px of padding, so the track still fits at 390px but NOT at 320–367px,
-     where auto-fit has nothing narrower to fall back to and the page gains a
-     horizontal scrollbar. Verified at 320px and 390px: scrollWidth equals
-     clientWidth at both with this rule, and only at 390px without it. */
-  .th-cards,
-  .th-steps__inner,
-  .th-steps__grid { grid-template-columns: 1fr; }
-
-  .th-hero__title { font-size: 40px; }
-  .th-hero__mark { height: 44px; width: 44px; }
-  .th-hero__inner { padding-top: 56px; padding-bottom: 56px; }
-  .th-features,
-  .th-steps { padding: 56px 0; }
-  .th-status { padding: 48px 0; }
-  .th-h2 { font-size: 1.875rem; }
-  .th-card { padding: 1.5rem; }
-  .th-status__band { padding: 1.75rem; }
+.th-notfound__code {
+  margin: 0 0 var(--space-4);
+  font-variant-numeric: tabular-nums;
 }
 
-/* The nav is two text links. Below the point where they collide with the
-   wordmark they simply drop; there is no menu to build. */
-@media (max-width: 380px) {
-  .th-nav { display: none; }
+.th-notfound__lead {
+  margin: var(--space-6) 0 0;
+  font-size: clamp(15px, 0.41vw + 13.4px, 18px);
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+  max-width: 560px;
+  text-wrap: pretty;
+}
+
+/* ── Narrow layout ────────────────────────────────────────────────────── */
+
+/* One breakpoint carries every grid to a single column. Below it the 390
+   artboard applies: the findings table becomes stacked blocks, the ruled rows
+   lose their index column, and the panel loses its inner padding step. */
+@media (max-width: 860px) {
+  .th-hero { padding-top: 40px; }
+
+  .th-guarantee {
+    display: block;
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+  }
+
+  .th-guarantee__detail { margin-top: var(--space-3); }
+
+  /* 44px is the touch target; 36px is the pointer height the artboard draws. */
+  .th-btn {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  .th-assessment {
+    padding-top: 36px;
+    padding-bottom: var(--space-16);
+  }
+
+  .th-panel__head {
+    display: block;
+    padding: var(--space-4) var(--space-4) 14px;
+  }
+
+  .th-panel__subject { font-size: 13px; }
+
+  /* The mono timestamp drops to its own line rather than wrapping mid-run,
+     and loses the separator with it. */
+  .th-panel__when {
+    display: block;
+    font-size: var(--font-size-xs);
+  }
+
+  .th-panel__when::before { content: none; }
+
+  /* Two columns, and Skipped keeps a full-width tinted row of its own. Cell
+     order is the source order at both widths: reordering here would put the
+     visual sequence out of step with the reading order. */
+  .th-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-width: 1px 0;
+  }
+
+  .th-stat {
+    padding: var(--space-3);
+    min-width: 0;
+  }
+
+  .th-stat + .th-stat { border-left: 0; }
+
+  .th-stat:nth-child(even) { border-left: 1px solid var(--color-border-default); }
+
+  .th-stat:nth-child(n + 3) { border-top: 1px solid var(--color-border-default); }
+
+  .th-stat__value { font-size: 20px; }
+
+  .th-stat--skipped {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .th-find {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  /* Domain and verdict share the first line, the check name sits under them,
+     and the derivation runs full width beneath. Same four elements, same
+     source order, so nothing is reordered - only placed. */
+  .th-find__domain { grid-column: 1; }
+
+  .th-find__verdict {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 11.5px;
+  }
+
+  .th-find__check {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--color-fg-muted);
+  }
+
+  .th-find__note {
+    grid-column: 1 / -1;
+    color: var(--color-fg-soft);
+  }
+
+  /* The head row's four column names label nothing once the rows stop being
+     columns, so the stacked label replaces them. */
+  .th-find--head {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .th-find--head .th-find__domain,
+  .th-find--head .th-find__check,
+  .th-find--head .th-find__verdict,
+  .th-find--head .th-find__note { display: none; }
+
+  .th-find__stacked-label { display: inline; }
+
+  .th-skipped-note {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .th-skipped-note__body { margin-top: var(--space-2); }
+
+  .th-panel__foot { padding: var(--space-3) var(--space-4); }
+
+  .th-surfaces,
+  .th-steps {
+    padding-top: var(--space-12);
+    padding-bottom: 52px;
+  }
+
+  .th-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .th-row--first { margin-top: var(--space-8); }
+
+  .th-surface { padding: var(--space-6) 0; }
+
+  .th-step { padding: 22px 0; }
+
+  /* The index stops holding a column and sits above the block it numbers.
+     The 390 artboard runs it inline with the kicker; it cannot be, because the
+     kicker is inside the content wrapper and the index is its grid sibling.
+     Faking it would take a float or an indent the artboard does not draw, so
+     the index takes its own line. */
+  .th-row__index {
+    font-size: 12px;
+    margin-bottom: var(--space-1);
+  }
+
+  .th-surface__title {
+    margin-top: var(--space-2);
+    font-size: 18px;
+  }
+
+  .th-surface__body {
+    max-width: none;
+    margin-bottom: var(--space-4);
+  }
+
+  .th-facts p:first-child {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-default);
+  }
+
+  .th-facts p { font-size: 13px; }
+
+  .th-step__title {
+    margin-top: var(--space-2);
+    font-size: 17px;
+  }
+
+  .th-step__body {
+    margin-top: var(--space-2);
+    max-width: none;
+  }
+
+  .th-status__inner {
+    display: block;
+    padding-top: 40px;
+    padding-bottom: 44px;
+  }
+
+  .th-status__title { max-width: none; }
+
+  .th-status__body {
+    margin-top: var(--space-3);
+    max-width: none;
+  }
+
+  .th-notfound {
+    padding-top: 40px;
+    padding-bottom: var(--space-16);
+  }
+}
+
+@media (max-width: 720px) {
+  :root { --th-gutter: var(--space-5); }
+
+  .th-masthead__inner {
+    display: block;
+    min-height: 0;
+    padding-top: 14px;
+    padding-bottom: var(--space-3);
+  }
+
+  .th-lockup { gap: var(--space-2); }
+
+  .th-lockup__name { font-size: 16px; }
+
+  .th-masthead__status { margin-top: var(--space-2); }
+
+  .th-footer__inner {
+    display: block;
+    min-height: 0;
+    padding-top: 18px;
+    padding-bottom: 22px;
+  }
+
+  .th-footer__meta {
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
 }

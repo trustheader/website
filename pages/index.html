@@ -1,146 +1,208 @@
-<!-- Body fragment. No <html>, <head> or <body> — build.py composes this into
-     shared/base.html. Every value here comes from the frozen design,
-     MarketingPage.dc.html in the "TrustHeader marketing landing page" Claude
-     Design project; see AGENTS.md for the three approved deviations. -->
+<!-- Body fragment. No <html>, <head> or <body> - build.py composes this into
+     shared/base.html.
 
-<section id="top" class="th-hero">
-  <div aria-hidden="true" class="th-hero__glow"></div>
-  <div class="th-shell th-hero__inner">
-    <!-- The accent-swatch rule: brand jade, product violet, chart-2 blue, warn
-         amber. Four bars, in that order — it is the m7kni.io / m7kni.com
-         signature and the same four colours reappear as the feature-card top
-         rules below. Decorative, so it carries no text alternative. -->
-    <div class="th-rule" aria-hidden="true">
-      <span class="th-rule__bar th-rule__bar--accent"></span>
-      <span class="th-rule__bar th-rule__bar--product"></span>
-      <span class="th-rule__bar th-rule__bar--chart"></span>
-      <span class="th-rule__bar th-rule__bar--warn"></span>
-    </div>
-    <div class="th-hero__lockup">
-      <span class="th-hero__mark">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-      </span>
-      <h1 class="th-hero__title">TrustHeader</h1>
-    </div>
-    <p class="th-hero__lead">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it. Findings show their derivation and exclude checks that could not run — a report is an observation, not proof a domain is safe everywhere.</p>
-    <!-- The design paired a "Request access" primary with this secondary.
-         The primary is gone; this one stays as drawn, in the secondary style,
-         because re-colouring it would invent a value the spec does not have. -->
-    <div class="th-hero__actions">
-      <a class="th-btn th-btn--quiet" href="#features">How it works</a>
-    </div>
+     Every value and every sentence here is transcribed from the Claude Design
+     artboards in the "TrustHeader Marketing Site" project:
+     TrustHeaderPage.dc.html at 1440 and TrustHeaderPageMobile.dc.html at 390.
+     The artboards inline every style declaration; nothing here does, because an
+     inline value cannot respond to a theme. Colour, spacing and type live in
+     static/styles/trustheader.css, mapped onto the design system's tokens.
+
+     No signup, no trial, no pricing, and no "request access" affordance. There
+     is nothing shippable to request and no intake address to publish, so the
+     page carries no control that promises one. -->
+
+<section class="th-shell th-hero">
+  <h1 class="th-hero__title">Ingest, assess, report</h1>
+  <p class="th-hero__lead">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it.</p>
+
+  <!-- The honesty guarantee. It is the argument the product is built on, so it
+       sits above the fold and above the feature copy, not in a footnote. -->
+  <div class="th-guarantee">
+    <p class="th-guarantee__claim">A skipped check is never a pass.</p>
+    <p class="th-guarantee__detail">Every finding shows how it was derived, and a check that could not run is reported as skipped and left out of the score. A report is an observation from the reporters that send one, not proof a domain is safe everywhere.</p>
+  </div>
+
+  <div class="th-hero__actions">
+    <a class="th-btn" href="#surfaces">How it works</a>
   </div>
 </section>
 
-<section id="features" class="th-features">
+<!-- The product moment: what a finding actually looks like. Domains, checks and
+     verdicts are machine text and set in the mono face; the derivation column
+     is prose about machine text, so it is the UI face with mono inside it. -->
+<section class="th-shell th-assessment">
+  <div class="th-panel">
+    <div class="th-panel__head">
+      <div>
+        <p class="th-label th-panel__label">Latest assessment</p>
+        <!-- The separator between subject and timestamp is drawn by CSS, not
+             written here: the narrow layout puts the timestamp on its own line,
+             where a leading middot is a bullet pointing at nothing. -->
+        <p class="th-panel__subject">example.com<span class="th-panel__when">2026-08-28 06:00Z</span></p>
+      </div>
+      <div class="th-stats">
+        <div class="th-stat">
+          <p class="th-stat__label">Checks</p>
+          <p class="th-stat__value">12</p>
+        </div>
+        <div class="th-stat th-stat--ok">
+          <p class="th-stat__label">Pass</p>
+          <p class="th-stat__value">9</p>
+        </div>
+        <div class="th-stat th-stat--warn">
+          <p class="th-stat__label">Warn</p>
+          <p class="th-stat__value">1</p>
+        </div>
+        <div class="th-stat th-stat--fail">
+          <p class="th-stat__label">Fail</p>
+          <p class="th-stat__value">1</p>
+        </div>
+        <!-- Set back onto the canvas and dimmed. Skipped is not a result and
+             must not read as one, in the strip or in the table. -->
+        <div class="th-stat th-stat--skipped">
+          <p class="th-stat__label">Skipped</p>
+          <p class="th-stat__value">1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column names for the wide layout. On the narrow one the rows stop being
+         columns and the four names label nothing, so they are swapped for the
+         one word that still does. Two spans rather than one reworded span:
+         "Check" and "Findings" are different claims and neither is right at
+         both widths. -->
+    <div class="th-find th-find--head">
+      <span class="th-find__domain">Domain</span>
+      <span class="th-find__check">Check</span>
+      <span class="th-find__verdict">Verdict</span>
+      <span class="th-find__note">Derivation</span>
+      <span class="th-find__stacked-label">Findings</span>
+    </div>
+
+    <!-- Shape AND word on every verdict, never colour alone: ■ PASS, ◆ WARN,
+         ● FAIL, □ SKIPPED. FOUNDATIONS.md requires it, and it is also the only
+         way the table survives greyscale. -->
+    <div class="th-find">
+      <span class="th-find__domain">example.com</span>
+      <span class="th-find__check">DKIM signature</span>
+      <span class="th-find__verdict th-find__verdict--ok">■ PASS</span>
+      <span class="th-find__note"></span>
+    </div>
+    <div class="th-find">
+      <span class="th-find__domain">example.com</span>
+      <span class="th-find__check">MTA-STS policy</span>
+      <span class="th-find__verdict th-find__verdict--ok">■ PASS</span>
+      <span class="th-find__note"></span>
+    </div>
+    <div class="th-find">
+      <span class="th-find__domain">mail.example.com</span>
+      <span class="th-find__check">DMARC policy</span>
+      <span class="th-find__verdict th-find__verdict--warn">◆ WARN</span>
+      <span class="th-find__note"><span class="th-mono">p=none</span> inherited from org domain</span>
+    </div>
+    <div class="th-find">
+      <span class="th-find__domain">example.com</span>
+      <span class="th-find__check">DANE</span>
+      <span class="th-find__verdict th-find__verdict--fail">● FAIL</span>
+      <span class="th-find__note">no TLSA record at <span class="th-mono">mx2</span></span>
+    </div>
+    <div class="th-find th-find--skipped">
+      <span class="th-find__domain">example.com</span>
+      <span class="th-find__check">BIMI</span>
+      <span class="th-find__verdict th-find__verdict--skipped">□ SKIPPED</span>
+      <span class="th-find__note">no VMC published, so the check could not run</span>
+    </div>
+
+    <div class="th-skipped-note">
+      <span class="th-label th-skipped-note__label">□ Skipped</span>
+      <p class="th-skipped-note__body">No VMC is published, so the BIMI check could not run. It is reported as skipped and left out of the score, which is not the same as passing.</p>
+    </div>
+
+    <div class="th-panel__foot">Showing 5 of 12 checks.</div>
+  </div>
+</section>
+
+<section id="surfaces" class="th-surfaces">
   <div class="th-shell">
-    <p class="th-eyebrow">What it does</p>
-    <h2 class="th-h2">Ingest, assess, report</h2>
-    <p class="th-lead">Three surfaces, kept structurally separate so the parts reachable by mail infrastructure never touch the authenticated dashboard.</p>
+    <p class="th-label th-eyebrow">What it does</p>
+    <h2 class="th-h2">Three surfaces</h2>
+    <p class="th-section-lead">They are kept structurally separate, so the parts mail infrastructure can reach never touch the authenticated dashboard.</p>
 
-    <div class="th-cards">
-      <article class="th-card th-card--accent">
-        <span aria-hidden="true" class="th-card__rule"></span>
-        <div class="th-card__head">
-          <span class="th-card__mark">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
-          </span>
-          <div>
-            <p class="th-card__kicker">Ingest</p>
-            <h3 class="th-card__title">Report ingest &amp; archive</h3>
-          </div>
-        </div>
-        <p class="th-card__body">Reports arrive by email or over HTTPS and land in an immutable raw archive before anything is parsed. Failure-sensitive raw messages expire on a bounded window; everything else stays rebuildable.</p>
-        <ul class="th-checks">
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">DMARC aggregate and failure reports over email</span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">SMTP TLS reports over email and HTTPS</span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">Duplicate reports suppressed by the database, not guesswork</span></li>
-        </ul>
-      </article>
-
-      <article class="th-card th-card--product">
-        <span aria-hidden="true" class="th-card__rule"></span>
-        <div class="th-card__head">
-          <span class="th-card__mark">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-          </span>
-          <div>
-            <p class="th-card__kicker">Assess</p>
-            <h3 class="th-card__title">Assessment checks</h3>
-          </div>
-        </div>
-        <p class="th-card__body">Modules cover DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI. A skipped check is never counted as a pass.</p>
-        <ul class="th-checks">
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">Pass, fail, warn, info, skipped and error kept distinct</span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">Sending sources enriched with rDNS, FCrDNS and ASN</span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">An optional external prober supplies live SMTP evidence</span></li>
-        </ul>
-      </article>
-
-      <article class="th-card th-card--chart">
-        <span aria-hidden="true" class="th-card__rule"></span>
-        <div class="th-card__head">
-          <span class="th-card__mark">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>
-          </span>
-          <div>
-            <p class="th-card__kicker">Serve</p>
-            <h3 class="th-card__title">Hosted policy &amp; endpoints</h3>
-          </div>
-        </div>
-        <p class="th-card__body">The anonymous surfaces mail infrastructure needs to reach run apart from the dashboard, so nothing public can see tenant report data.</p>
-        <ul class="th-checks">
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">Hosted MTA-STS policy at <code>/.well-known/mta-sts.txt</code></span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">TLS reports accepted at <code>POST /v1/tls</code></span></li>
-          <li><span class="th-checks__tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="th-checks__text">An authenticated API and dashboard for report detail</span></li>
-        </ul>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="principles" class="th-steps">
-  <div class="th-shell th-steps__inner">
-    <div>
-      <p class="th-eyebrow">How it works</p>
-      <h2 class="th-h2">Three steps</h2>
-      <p class="th-lead th-lead--tight">Point your domain at TrustHeader and reports start arriving.</p>
-    </div>
-    <div class="th-steps__grid">
-      <div class="th-step th-step--accent">
-        <span class="th-step__mark">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-        </span>
-        <h3 class="th-step__title">Add the records</h3>
-        <p class="th-step__body">Publish the DMARC, MTA-STS and TLS reporting records that point at TrustHeader for each domain you monitor.</p>
+    <div class="th-row th-row--first th-surface">
+      <span class="th-row__index th-surface__index">01</span>
+      <div>
+        <p class="th-label th-surface__kicker">Ingest</p>
+        <h3 class="th-surface__title">Report ingest and archive</h3>
+        <p class="th-surface__body">Reports arrive by email or over HTTPS and land in an immutable raw archive before anything is parsed. Failure-sensitive raw messages expire on a bounded window; everything else stays rebuildable.</p>
       </div>
-      <div class="th-step th-step--product">
-        <span class="th-step__mark">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
-        </span>
-        <h3 class="th-step__title">Update the records</h3>
-        <p class="th-step__body">Change policy or reporting addresses as your setup changes; TrustHeader keeps receiving.</p>
+      <div class="th-facts">
+        <p>DMARC aggregate and failure reports over email</p>
+        <p>SMTP TLS reports over email and HTTPS</p>
+        <p>Duplicate reports suppressed by the database, not guesswork</p>
       </div>
-      <div class="th-step th-step--chart">
-        <span class="th-step__mark">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-        </span>
-        <h3 class="th-step__title">Get reporting data</h3>
-        <p class="th-step__body">Reports get parsed, assessed and stored, ready to view in the dashboard or pull from the API.</p>
+    </div>
+
+    <div class="th-row th-surface">
+      <span class="th-row__index th-surface__index">02</span>
+      <div>
+        <p class="th-label th-surface__kicker">Assess</p>
+        <h3 class="th-surface__title">Assessment checks</h3>
+        <p class="th-surface__body">Modules cover DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI. A skipped check is never counted as a pass.</p>
+      </div>
+      <div class="th-facts">
+        <p>Pass, fail, warn, info, skipped and error kept distinct</p>
+        <p>Sending sources enriched with <span class="th-mono">rDNS</span>, <span class="th-mono">FCrDNS</span> and <span class="th-mono">ASN</span></p>
+        <p>An optional external prober supplies live SMTP evidence</p>
+      </div>
+    </div>
+
+    <div class="th-row th-row--last th-surface">
+      <span class="th-row__index th-surface__index">03</span>
+      <div>
+        <p class="th-label th-surface__kicker">Serve</p>
+        <h3 class="th-surface__title">Hosted policy and endpoints</h3>
+        <p class="th-surface__body">The anonymous surfaces mail infrastructure needs to reach run apart from the dashboard, so nothing public can see tenant report data.</p>
+      </div>
+      <div class="th-facts">
+        <p>Hosted MTA-STS policy at <span class="th-mono">/.well-known/mta-sts.txt</span></p>
+        <p>TLS reports accepted at <span class="th-mono">POST /v1/tls</span></p>
+        <p>An authenticated API and dashboard for report detail</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- The design's tinted band carried a "Get in touch" button and an early-access
-     invitation. Both are removed — there is no intake surface to send anyone to.
-     The status statement stays: it is the honest thing to end on, and without it
-     the page stops dead on the steps grid. See AGENTS.md, deviation 3. -->
+<section class="th-shell th-steps">
+  <p class="th-label th-eyebrow">How it works</p>
+  <h2 class="th-h2">Three steps</h2>
+  <p class="th-section-lead">Point your domain at TrustHeader and reports start arriving.</p>
+
+  <div class="th-row th-row--first th-step">
+    <span class="th-row__index">01</span>
+    <h3 class="th-step__title">Add the records</h3>
+    <p class="th-step__body">Publish the DMARC, MTA-STS and TLS reporting records that point at TrustHeader for each domain you monitor.</p>
+  </div>
+
+  <div class="th-row th-step">
+    <span class="th-row__index">02</span>
+    <h3 class="th-step__title">Update the records</h3>
+    <p class="th-step__body">Change policy or reporting addresses as your setup changes; TrustHeader keeps receiving.</p>
+  </div>
+
+  <div class="th-row th-row--last th-step">
+    <span class="th-row__index">03</span>
+    <h3 class="th-step__title">Get reporting data</h3>
+    <p class="th-step__body">Reports get parsed, assessed and stored, ready to view in the dashboard or pull from the API.</p>
+  </div>
+</section>
+
+<!-- The closing band. It is the honest thing to end on, and without it the page
+     stops dead on the steps sequence. No button: there is no intake surface to
+     send anyone to. -->
 <section class="th-status">
-  <div class="th-shell">
-    <div class="th-status__band">
-      <h2 class="th-status__title">TrustHeader is under active development</h2>
-      <p class="th-status__body">The repository is private and the platform is not yet generally available.</p>
-    </div>
+  <div class="th-shell th-status__inner">
+    <h2 class="th-status__title">TrustHeader is under active development</h2>
+    <p class="th-status__body">The repository is private and the platform is not yet generally available. There is no signup, no trial and no pricing.</p>
   </div>
 </section>

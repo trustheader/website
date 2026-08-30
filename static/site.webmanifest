@@ -4,8 +4,8 @@
   "description": "DMARC, TLS and email-authentication reporting.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#00764d",
+  "background_color": "#eef3f6",
+  "theme_color": "#f6fafb",
   "icons": [
     {
       "src": "/assets/favicon.svg",

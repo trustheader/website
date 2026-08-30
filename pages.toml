@@ -5,7 +5,7 @@
 # llms.txt. `index = false` covers all three at once.
 #
 # Keys:
-#   source       body fragment under pages/ — no <html>, <head> or <body>
+#   source       body fragment under pages/ - no <html>, <head> or <body>
 #   output       path under site/; use "<name>/index.html" for a clean URL
 #   url          absolute path; canonical is SITE_URL + url
 #   title        the whole <title>; no site name is appended
@@ -20,7 +20,7 @@
 source      = "index.html"
 output      = "index.html"
 url         = "/"
-title       = "TrustHeader — DMARC, TLS and email-authentication reporting"
+title       = "TrustHeader - DMARC, TLS and email-authentication reporting"
 description = "TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it. Findings show their derivation and exclude checks that could not run."
 index       = true
 chrome      = true
@@ -33,7 +33,7 @@ jsonld      = ["organization", "softwareapplication", "website"]
 source      = "404.html"
 output      = "404.html"
 url         = "/404.html"
-title       = "Not found — TrustHeader"
+title       = "Not found - TrustHeader"
 description = "That page does not exist."
 index       = false
 chrome      = true

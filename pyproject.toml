@@ -1,5 +1,5 @@
 # No dependencies, on purpose. build.py is stdlib-only and the test suite is
-# unittest — there is nothing here worth a dependency, and a dependency is
+# unittest - there is nothing here worth a dependency, and a dependency is
 # something that has to be pinned, patched and reviewed forever. This file
 # exists so the project is installable metadata, not because anything needs it.
 [project]
