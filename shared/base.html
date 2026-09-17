@@ -65,6 +65,10 @@
 <link rel="stylesheet" href="/styles/trustheader.css">
 {{ head_extra }}
 {{ jsonld }}
+<!-- Tracker, self-hosted analytics on m7kni's own collector. Kept last in
+     <head> per the install contract; no inline stub - t.js defines
+     window.tracker itself and this site fires no custom events. -->
+{{ analytics }}
 </head>
 <body>
 {{ header }}

@@ -26,6 +26,22 @@ LOCALE = "en_GB"
 LANG = "en-GB"
 OG_IMAGE = f"{SITE_URL}/assets/og-trustheader.png"
 
+# Tracker, m7kni's self-hosted analytics. No inline stub: t.js defines
+# window.tracker itself and this site fires no custom events, so the queue-stub
+# the upstream install snippet carries would only be dead code and an
+# unnecessary CSP surface. The 404 page gets the `data-404` variant so Tracker
+# records the broken URL as a 404 event. See headers() for the matching
+# script-src/connect-src grant - this is the one script the CSP allows.
+TRACKER_SITE_KEY = "pb_live_example"
+TRACKER_TAG = (
+    f'<script defer data-site="{TRACKER_SITE_KEY}" '
+    'src="https://analytics.example.invalid/t.js"></script>'
+)
+TRACKER_TAG_404 = (
+    f'<script defer data-site="{TRACKER_SITE_KEY}" data-404 '
+    'src="https://analytics.example.invalid/t.js"></script>'
+)
+
 INDEXABLE = "index, follow, max-snippet:-1, max-image-preview:large"
 NOT_INDEXABLE = "noindex, nofollow"
 
@@ -121,12 +137,14 @@ def headers() -> str:
     indented and comments must stay flush left - an indented comment is parsed
     as a header.
 
-    The CSP is as tight as a page with no script, no form and no third-party
-    asset can be. Nothing here is `unsafe-inline`: every style lives in a
-    stylesheet and every SVG is inline markup rather than an <img> or a
-    background, so `style-src 'self'` and `script-src 'none'` both hold. If
-    analytics is ever added, that is a CSP change and a consent-bar change, not
-    a script tag.
+    The CSP is as tight as this page can be while loading the one third-party
+    script it now carries. Nothing here is `unsafe-inline`: every style lives
+    in a stylesheet and every SVG is inline markup rather than an <img> or a
+    background, so `style-src 'self'` holds unrelaxed. `script-src` and
+    `connect-src` are each scoped to exactly one host,
+    analytics.example.invalid: the Tracker tracker this site loads for
+    analytics, fetched from there and posting its events back to there. No
+    other script may load and no other origin may be connected to.
 
     RFC 8288 Link relations for agent discovery. `describedby` is the one
     relation of the four agent-readiness checkers accept that is true here:
@@ -138,7 +156,9 @@ def headers() -> str:
         "/*\n"
         "  Content-Security-Policy: default-src 'none'; style-src 'self'; "
         "img-src 'self'; font-src 'self'; manifest-src 'self'; "
-        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n"
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+        "script-src https://analytics.example.invalid; "
+        "connect-src https://analytics.example.invalid\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Permissions-Policy: geolocation=(), camera=(), microphone=(), "
@@ -252,6 +272,7 @@ def build(root: Path) -> None:
             "og_image": OG_IMAGE,
             "head_extra": _read_parts(root, page.get("head", []), "shared/head", ".html"),
             "jsonld": jsonld,
+            "analytics": TRACKER_TAG_404 if page["output"] == "404.html" else TRACKER_TAG,
             "header": header if chrome else "",
             "footer": footer if chrome else "",
             "scripts": scripts,

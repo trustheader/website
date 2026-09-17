@@ -403,20 +403,25 @@ class TestDiscoverySurface(unittest.TestCase):
 
 
 class TestSecurityHeaders(unittest.TestCase):
-    def test_pages_carry_no_executable_script(self):
-        """Paired with `script-src 'none'` in _headers. Adding an executable
+    def test_pages_carry_no_executable_script_outside_the_csp_allowlist(self):
+        """Paired with the CSP's script-src allowlist. Adding an executable
         script without also relaxing the CSP ships a page whose script never
         runs, and the only sign is a console error nobody is watching for.
 
-        `type="application/ld+json"` is exempt and must stay exempt: HTML calls
-        it a data block, so "prepare the script element" returns before the CSP
-        check ever runs and the JSON-LD is parsed by consumers regardless.
-        Relaxing script-src to "make the JSON-LD work" would be fixing a
-        problem that does not exist."""
+        Two shapes are exempt. `type="application/ld+json"` is a data block:
+        "prepare the script element" returns before the CSP check ever runs,
+        so the JSON-LD is parsed by consumers regardless and relaxing
+        script-src for it would fix nothing. The Tracker loader is exempt
+        because it is the one script script-src actually names - see
+        build.headers()."""
         for page in manifest():
             for tag in re.findall(r"<script\b[^>]*>", read(page["output"])):
                 with self.subTest(page=page["url"], tag=tag):
-                    self.assertIn('type="application/ld+json"', tag)
+                    self.assertTrue(
+                        'type="application/ld+json"' in tag
+                        or 'src="https://analytics.example.invalid/t.js"' in tag,
+                        f"unexpected script tag: {tag}",
+                    )
 
     def test_csp_is_present_and_closed(self):
         headers = read("_headers")
@@ -429,6 +434,15 @@ class TestSecurityHeaders(unittest.TestCase):
         ):
             with self.subTest(directive=directive):
                 self.assertIn(directive, headers)
+        # script-src and connect-src are scoped to exactly the Tracker
+        # collector - the one third-party script this site loads - and to
+        # nothing wider. Match each directive up to its delimiter, not as a
+        # substring: `assertIn("script-src <host>")` also passes for
+        # `script-src <host> https://anything-else`, which is the exact
+        # widening this test exists to catch.
+        self.assertIn("script-src https://analytics.example.invalid;", headers)
+        self.assertIn("connect-src https://analytics.example.invalid\n", headers)
+        self.assertNotIn("script-src 'self'", headers)
         self.assertNotIn("unsafe-inline", headers)
         self.assertNotIn("unsafe-eval", headers)
 
