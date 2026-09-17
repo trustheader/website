@@ -137,14 +137,37 @@ def headers() -> str:
     indented and comments must stay flush left - an indented comment is parsed
     as a header.
 
-    The CSP is as tight as this page can be while loading the one third-party
-    script it now carries. Nothing here is `unsafe-inline`: every style lives
-    in a stylesheet and every SVG is inline markup rather than an <img> or a
-    background, so `style-src 'self'` holds unrelaxed. `script-src` and
-    `connect-src` are each scoped to exactly one host,
-    analytics.example.invalid: the Tracker tracker this site loads for
-    analytics, fetched from there and posting its events back to there. No
-    other script may load and no other origin may be connected to.
+    The CSP is as tight as this page can be while running the two analytics
+    scripts it carries. `style-src 'self'` still holds unrelaxed: every style
+    lives in a stylesheet and every SVG is inline markup rather than an <img>
+    or a background.
+
+    `script-src` names three things and each is load-bearing:
+
+      'self'                            /cdn-cgi/zaraz/i.js and the s.js it
+                                        pulls in, both same-origin.
+      'unsafe-inline'                   Zaraz's loader appends a <script> whose
+                                        body it sets with innerHTML. It copies a
+                                        nonce only from an existing
+                                        script[nonce], and a static-assets site
+                                        emits none, so there is no hash or nonce
+                                        route to this - it is 'unsafe-inline' or
+                                        no Zaraz. This is the one real cost of
+                                        having GA4 here and it was taken
+                                        deliberately.
+      analytics.example.invalid        the Tracker tracker.
+
+    `script-src-attr 'none'` claws back most of what 'unsafe-inline' gives
+    away. A bare `script-src` governs inline <script> elements AND inline event
+    handler attributes, so 'unsafe-inline' would otherwise re-permit
+    `onclick="..."` across the site. Naming script-src-attr separately blocks
+    every handler attribute while leaving Zaraz's injected element allowed. A
+    browser too old to know the directive falls back to script-src, which is
+    the behaviour without it, so it costs nothing.
+
+    `connect-src` carries 'self' for Zaraz's /cdn-cgi/zaraz/t beacon and the
+    collector for Tracker' own events. Nothing else may load and no other origin
+    may be connected to.
 
     RFC 8288 Link relations for agent discovery. `describedby` is the one
     relation of the four agent-readiness checkers accept that is true here:
@@ -157,8 +180,9 @@ def headers() -> str:
         "  Content-Security-Policy: default-src 'none'; style-src 'self'; "
         "img-src 'self'; font-src 'self'; manifest-src 'self'; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
-        "script-src https://analytics.example.invalid; "
-        "connect-src https://analytics.example.invalid\n"
+        "script-src 'self' 'unsafe-inline' https://analytics.example.invalid; "
+        "script-src-attr 'none'; "
+        "connect-src 'self' https://analytics.example.invalid\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Permissions-Policy: geolocation=(), camera=(), microphone=(), "

@@ -65,6 +65,13 @@
 <link rel="stylesheet" href="/styles/trustheader.css">
 {{ head_extra }}
 {{ jsonld }}
+<!-- Zaraz, which runs the zone's Google Analytics 4 tool server-side. Loaded
+     by hand: auto-injection is off on this zone, matching every other site on
+     the account. Zaraz is why script-src carries 'self' and 'unsafe-inline' -
+     its loader appends a <script> whose body it sets with innerHTML, and it
+     takes a nonce only from an existing script[nonce], which a static-assets
+     site has none of. See build.headers(). -->
+<script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>
 <!-- Tracker, self-hosted analytics on m7kni's own collector. Kept last in
      <head> per the install contract; no inline stub - t.js defines
      window.tracker itself and this site fires no custom events. -->
