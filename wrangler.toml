@@ -10,7 +10,7 @@
 # never apply to responses produced by Worker code, and there is no Worker code
 # here to produce any. Adding a script later means moving those headers into
 # it, not keeping both.
-name = "trustheader-website"
+name = "prd-trustheader-website"
 
 # NOT today's date. A compatibility_date ahead of the workerd build that
 # `wrangler` vendors makes a Workers test runner refuse to start at all

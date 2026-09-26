@@ -1,6 +1,6 @@
 name: Deploy site
 
-# Builds the site and deploys it to the `trustheader-website` Cloudflare Worker
+# Builds the site and deploys it to the `prd-trustheader-website` Cloudflare Worker
 # (Static Assets) on every push to main.
 #
 # There is no separate ci.yml. This repo has one deployable and pushes go
