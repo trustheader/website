@@ -230,3 +230,6 @@ codex/
 node_modules/
 .wrangler/
 .dev.vars
+
+# loop-pi (pi-subagents writes .pi/subagents/)
+.pi/
