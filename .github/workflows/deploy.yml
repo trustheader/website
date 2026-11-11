@@ -101,3 +101,22 @@ jobs:
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+
+  # The one check a ruleset requires. On a pull request the deploy job runs the
+  # build and its gate and skips the credential and deploy steps, so this
+  # reports the gate. It runs even when deploy fails or is cancelled, so a
+  # required check always reports.
+  ci-success:
+    name: ci-success
+    runs-on: runner-arm64
+    if: ${{ always() }}
+    needs: [deploy]
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the build and its gate to succeed
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          echo "deploy: ${DEPLOY_RESULT}"
+          test "$DEPLOY_RESULT" = success
