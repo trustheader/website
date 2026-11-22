@@ -108,7 +108,7 @@ jobs:
   # required check always reports.
   ci-success:
     name: ci-success
-    runs-on: runner-arm64
+    runs-on: runner-x64-small
     if: ${{ always() }}
     needs: [deploy]
     timeout-minutes: 5
