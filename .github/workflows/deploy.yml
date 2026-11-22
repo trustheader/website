@@ -27,7 +27,7 @@ concurrency:
 jobs:
   deploy:
     # The runner image has no Node, so it is set up explicitly below.
-    runs-on: runner-arm64
+    runs-on: runner-x64
     permissions:
       contents: read
       id-token: write # exchanged for an OpenBao token; required by bao-secret
@@ -91,7 +91,6 @@ jobs:
           role: trustheader-website
           path: deploy/website
           join-tailnet: "false"
-          resolve-via: broker.internal.invalid
 
       # Deploys config and the built site. There is no Worker script and there
       # are no secrets to preserve.
