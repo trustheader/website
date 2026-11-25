@@ -28,6 +28,7 @@ jobs:
   deploy:
     # The runner image has no Node, so it is set up explicitly below.
     runs-on: runner-x64
+    timeout-minutes: 5
     permissions:
       contents: read
       id-token: write # exchanged for an OpenBao token; required by bao-secret
