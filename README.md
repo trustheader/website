@@ -21,7 +21,7 @@ static/      copied verbatim into site/ - styles, self-hosted fonts, icons, the 
 site/        generated output, gitignored, never edited by hand
 ```
 
-There is no static-site generator and no Python dependency to pin. `build.py` emits the SEO surface
+There is no external static-site generator or Python runtime dependency. `build.py` emits the SEO surface
 directly: canonical URLs, Open Graph and Twitter cards, JSON-LD, `sitemap.xml`, `robots.txt`,
 `llms.txt` and the `_headers` file, all derived from `pages.toml` so they cannot disagree about what
 is published.
@@ -38,18 +38,18 @@ the build on a literal. Light is the default and dark follows the OS; both are A
 ## Working on it
 
 ```bash
-pip install .                                # metadata only; build.py needs nothing
-npm ci                                       # wrangler
+uv sync --locked                             # Python 3.15; pinned Ruff and ty
+npm ci                                       # Wrangler
 
-python build.py                              # -> site/
-python -m unittest discover -s tests -v      # generator + assertions about the built HTML
-npm run build                                # wrangler dry-run - read the output, not the exit code
+just build                                   # -> site/
+just check                                   # Python checks, built-site tests and Wrangler dry-run
 
-python3 -m http.server 8000 --directory site # preview the built site
-bash scripts/render-images.sh                # after editing og-trustheader.svg or favicon.svg
+uv run --locked python -m http.server 8000 --directory site # preview the built site
+bash scripts/render-images.sh                 # after editing og-trustheader.svg or favicon.svg
 ```
 
-The preview server does not apply `_headers`, so it will not catch a CSP the real edge would enforce.
+Read the Wrangler dry-run output, not just the exit code. The preview server does not apply
+`_headers`, so it will not catch a CSP the real edge would enforce.
 
 ## Deploying
 

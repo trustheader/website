@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import build  # noqa: E402
+import build
 
 SITE = ROOT / "site"
 
@@ -94,7 +94,7 @@ def uncommented(relative: str) -> str:
     Several rules below are stated as prohibitions, and every one of these
     files explains its prohibition in a comment that names the banned thing.
     Matching against the raw text would fail on the explanation."""
-    return re.sub(r"/\*.*?\*/", "", read(relative), flags=re.S)
+    return re.sub(r"/\*.*?\*/", "", read(relative), flags=re.DOTALL)
 
 
 def markup(relative: str) -> str:
@@ -103,7 +103,7 @@ def markup(relative: str) -> str:
     Same reason. The masthead comment cites the design system URL the mark was
     copied from, which is a citation and not a fetch; a raw-text search for
     that host would read it as one."""
-    return re.sub(r"<!--.*?-->", "", read(relative), flags=re.S)
+    return re.sub(r"<!--.*?-->", "", read(relative), flags=re.DOTALL)
 
 
 class TestDesignSystemRules(unittest.TestCase):
@@ -275,14 +275,14 @@ class TestTheme(unittest.TestCase):
         upstream that the copy misses is dark in one place and light in the
         other, and nothing else would notice."""
         block = re.search(
-            r'\[data-theme="dark"\]\s*\{(.*?)\n\}', read("styles/tokens.css"), re.S
+            r'\[data-theme="dark"\]\s*\{(.*?)\n\}', read("styles/tokens.css"), re.DOTALL
         )
         assert block is not None, "tokens.css has no dark block"
         mirrored = re.search(
             r"@media \(prefers-color-scheme: dark\) \{\s*"
             r':root:not\(\[data-theme="light"\]\)\s*\{(.*?)\n  \}',
             read("styles/tokens-auto-dark.css"),
-            re.S,
+            re.DOTALL,
         )
         assert mirrored is not None, "tokens-auto-dark.css has no mirrored block"
 
@@ -297,7 +297,9 @@ class TestTheme(unittest.TestCase):
         re-points it and must come after, and trustheader.css maps onto both
         and must come last. Any other order silently drops a layer."""
         for page in manifest():
-            order = re.findall(r'<link rel="stylesheet" href="/styles/([^"]+)">', read(page["output"]))
+            order = re.findall(
+                r'<link rel="stylesheet" href="/styles/([^"]+)">', read(page["output"])
+            )
             with self.subTest(page=page["url"]):
                 self.assertEqual(
                     order,
@@ -360,7 +362,7 @@ class TestDiscoverySurface(unittest.TestCase):
             for b in re.findall(
                 r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
                 read("index.html"),
-                re.S,
+                re.DOTALL,
             )
         ]
         # Counted, not dict-collapsed: two Organization nodes would overwrite
@@ -425,7 +427,7 @@ class TestSecurityHeaders(unittest.TestCase):
             # Comments first: markup inside one never executes, and the head
             # comments here discuss <script> by name, which the bare pattern
             # would otherwise report as a stray tag.
-            body = re.sub(r"<!--.*?-->", "", read(page["output"]), flags=re.S)
+            body = re.sub(r"<!--.*?-->", "", read(page["output"]), flags=re.DOTALL)
             for tag in re.findall(r"<script\b[^>]*>", body):
                 with self.subTest(page=page["url"], tag=tag):
                     self.assertTrue(

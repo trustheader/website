@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import build  # noqa: E402
+import build
 
 
 class TestRender(unittest.TestCase):
@@ -37,19 +37,20 @@ class TestRender(unittest.TestCase):
         self.assertEqual(build.render("{{  spaced  }}", {}), "{{  spaced  }}")
 
 
-class TestManifestDerivedFiles(unittest.TestCase):
-    PAGES = [
-        {"url": "/", "title": "Home", "description": "The home page.", "index": True},
-        {"url": "/hidden/", "title": "Hidden", "description": "Not for search.", "index": False},
-    ]
+PAGES = [
+    {"url": "/", "title": "Home", "description": "The home page.", "index": True},
+    {"url": "/hidden/", "title": "Hidden", "description": "Not for search.", "index": False},
+]
 
+
+class TestManifestDerivedFiles(unittest.TestCase):
     def test_sitemap_excludes_unindexed_pages(self):
-        xml = build.sitemap(self.PAGES, "https://example.test")
+        xml = build.sitemap(PAGES, "https://example.test")
         self.assertIn("https://example.test/", xml)
         self.assertNotIn("/hidden/", xml)
 
     def test_llms_txt_excludes_unindexed_pages(self):
-        txt = build.llms_txt(self.PAGES, "https://example.test")
+        txt = build.llms_txt(PAGES, "https://example.test")
         self.assertIn("[Home](https://example.test/)", txt)
         self.assertNotIn("Hidden", txt)
 

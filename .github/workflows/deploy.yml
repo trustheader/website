@@ -42,7 +42,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: "3.15"
+          python-version-file: .python-version
+
+      - name: Set up just
+        uses: rknightion/.github/.github/actions/setup-just@434216718d14945dbc6786a4043160d6eaa237e9 # v1.41.2
+
+      - name: Set up uv
+        uses: rknightion/.github/.github/actions/setup-uv@bd1afed34c6e9f33f4d91b4ec90ba1ebbe6bc5b0 # v1.42.0
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -50,27 +56,18 @@ jobs:
           node-version: "26"
           cache: npm
 
-      # build.py is stdlib-only, so this installs metadata and nothing else.
-      - name: Install the project
-        run: python -m pip install .
+      # build.py is stdlib-only, so uv installs only the development tools.
+      - name: Install locked Python tools
+        run: uv sync --locked
 
       - name: Install the Worker toolchain
         run: npm ci
 
-      - name: Build the site
-        run: python build.py
-
-      # Deploying a build that fails its own contract — a missing canonical, a
-      # dead href, a reworded design decision, a CSP that no longer matches the
-      # markup — is worse than not deploying.
-      - name: Verify the build
-        run: python -m unittest discover -s tests
-
-      # A dry run reads the whole config. Read its OUTPUT, not its exit code:
-      # an unknown key under [observability] is a warning, not an error, so a
-      # typo there ships a Worker with tracing silently off.
-      - name: Check the Worker configuration
-        run: npm run build
+      # Builds the site, verifies the built-output contract and dry-runs Wrangler.
+      # Read the dry-run output: an unknown key under [observability] is a warning,
+      # so a typo there can silently disable tracing despite an exit code of 0.
+      - name: Check the site and Worker configuration
+        run: just check
 
       # Custody of the deploy credential lives in OpenBao, not in GitHub. The
       # role pins this repository, this ref and a self-hosted runner, and the

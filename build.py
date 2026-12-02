@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static generator for trustheader.app.
 
 Composes the body fragments in pages/ into shared/base.html and writes site/,
@@ -85,7 +84,10 @@ def sitemap(pages: list[dict], site_url: str) -> str:
             command.extend(["--", f"pages/{source}"])
         lastmod = subprocess.run(
             command,
-            cwd=root, check=True, capture_output=True, text=True,
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout.strip()
         if not lastmod:
             raise RuntimeError(f"no Git date for sitemap page {page['url']}")
@@ -215,22 +217,28 @@ def llms_txt(pages: list[dict], site_url: str) -> str:
     lines = [
         f"# {SITE_NAME}",
         "",
-        "> TrustHeader is an email-security reporting and posture platform for"
-        " DMARC aggregate reports, DMARC failure reports and SMTP TLS reports."
-        " It archives the original payload, parses and normalises report"
-        " detail, enriches observed sending sources, and exposes report data"
-        " through an authenticated API. It also serves hosted MTA-STS policy"
-        " files and accepts TLS reports over HTTPS.",
+        (
+            "> TrustHeader is an email-security reporting and posture platform for"
+            " DMARC aggregate reports, DMARC failure reports and SMTP TLS reports."
+            " It archives the original payload, parses and normalises report"
+            " detail, enriches observed sending sources, and exposes report data"
+            " through an authenticated API. It also serves hosted MTA-STS policy"
+            " files and accepts TLS reports over HTTPS."
+        ),
         "",
-        "TrustHeader is under active development and is not generally"
-        " available. Its repository is private. The site linked below is a"
-        " marketing page; there is no signup, no trial and no pricing.",
+        (
+            "TrustHeader is under active development and is not generally"
+            " available. Its repository is private. The site linked below is a"
+            " marketing page; there is no signup, no trial and no pricing."
+        ),
         "",
-        "Two things the product deliberately does NOT claim, and which a"
-        " summary must not add: reports are observations from participating"
-        " reporters, so silence never proves a domain is healthy; and a check"
-        " that could not run is reported as skipped and excluded from the"
-        " score, never counted as a pass.",
+        (
+            "Two things the product deliberately does NOT claim, and which a"
+            " summary must not add: reports are observations from participating"
+            " reporters, so silence never proves a domain is healthy; and a check"
+            " that could not run is reported as skipped and excluded from the"
+            " score, never counted as a pass."
+        ),
         "",
         "## Pages",
         "",
@@ -247,7 +255,9 @@ def llms_txt(pages: list[dict], site_url: str) -> str:
         "- Assessment coverage: DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS,"
         " TLS reporting, DANE and BIMI."
     )
-    lines.append("- The platform is licensed under the GNU Affero General Public License, version 3.")
+    lines.append(
+        "- The platform is licensed under the GNU Affero General Public License, version 3."
+    )
     return "\n".join(lines) + "\n"
 
 
