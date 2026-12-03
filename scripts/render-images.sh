@@ -38,9 +38,9 @@ PORT=8123
 
 [ -x "$CHROME" ] || { echo "Google Chrome not found at $CHROME"; exit 1; }
 
-python3 build.py >/dev/null
+uv run --locked python build.py >/dev/null
 
-python3 - <<'PY'
+uv run --locked python - <<'PY'
 from pathlib import Path
 
 # Each entry: source SVG, scratch page written into site/, output PNG, size.
@@ -67,7 +67,9 @@ for source, page, width, height in CARDS:
     )
 PY
 
-python3 -m http.server "$PORT" --directory site >/dev/null 2>&1 &
+# Start the locked interpreter directly so $! is the server PID, not uv's.
+SERVER_PYTHON="$(uv run --locked python -c 'import sys; print(sys.executable)')"
+"$SERVER_PYTHON" -m http.server "$PORT" --directory site >/dev/null 2>&1 &
 SERVER=$!
 # shellcheck disable=SC2064
 trap "kill $SERVER 2>/dev/null || true" EXIT
@@ -114,4 +116,4 @@ shoot _touchicon.html static/assets/apple-touch-icon.png 180 180
 shoot _favicon32.html static/assets/favicon-32.png 32 32
 
 # Rebuild so site/ carries the PNGs and not the scratch pages.
-python3 build.py >/dev/null
+uv run --locked python build.py >/dev/null

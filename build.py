@@ -7,7 +7,7 @@ Graph and Twitter cards, JSON-LD, sitemap.xml, robots.txt and llms.txt.
 Stdlib only, deliberately. There is nothing here worth a dependency, and a
 dependency is something that has to be pinned, patched and reviewed forever.
 
-Run:  python build.py
+Run:  uv run --locked python build.py
 """
 
 from __future__ import annotations
