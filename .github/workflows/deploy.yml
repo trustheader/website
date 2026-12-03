@@ -45,10 +45,10 @@ jobs:
           python-version-file: .python-version
 
       - name: Set up just
-        uses: rknightion/.github/.github/actions/setup-just@bd1afed34c6e9f33f4d91b4ec90ba1ebbe6bc5b0 # v1.42.0
+        uses: rknightion/.github/.github/actions/setup-just@7ce34ce87be8025f55507231f7835e4f4ca2e5ee # v1.42.1
 
       - name: Set up uv
-        uses: rknightion/.github/.github/actions/setup-uv@bd1afed34c6e9f33f4d91b4ec90ba1ebbe6bc5b0 # v1.42.0
+        uses: rknightion/.github/.github/actions/setup-uv@7ce34ce87be8025f55507231f7835e4f4ca2e5ee # v1.42.1
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
