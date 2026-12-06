@@ -25,22 +25,6 @@ LOCALE = "en_GB"
 LANG = "en-GB"
 OG_IMAGE = f"{SITE_URL}/assets/og-trustheader.png"
 
-# Tracker, m7kni's self-hosted analytics. No inline stub: t.js defines
-# window.tracker itself and this site fires no custom events, so the queue-stub
-# the upstream install snippet carries would only be dead code and an
-# unnecessary CSP surface. The 404 page gets the `data-404` variant so Tracker
-# records the broken URL as a 404 event. See headers() for the matching
-# script-src/connect-src grant - this is the one script the CSP allows.
-TRACKER_SITE_KEY = "pb_live_example"
-TRACKER_TAG = (
-    f'<script defer data-site="{TRACKER_SITE_KEY}" '
-    'src="https://analytics.example.invalid/t.js"></script>'
-)
-TRACKER_TAG_404 = (
-    f'<script defer data-site="{TRACKER_SITE_KEY}" data-404 '
-    'src="https://analytics.example.invalid/t.js"></script>'
-)
-
 INDEXABLE = "index, follow, max-snippet:-1, max-image-preview:large"
 NOT_INDEXABLE = "noindex, nofollow"
 
@@ -139,8 +123,8 @@ def headers() -> str:
     indented and comments must stay flush left - an indented comment is parsed
     as a header.
 
-    The CSP is as tight as this page can be while running the two analytics
-    scripts it carries. `style-src 'self'` still holds unrelaxed: every style
+    The CSP is as tight as this page can be while running the one analytics
+    script it carries (Zaraz). `style-src 'self'` still holds unrelaxed: every style
     lives in a stylesheet and every SVG is inline markup rather than an <img>
     or a background.
 
@@ -157,7 +141,6 @@ def headers() -> str:
                                         no Zaraz. This is the one real cost of
                                         having GA4 here and it was taken
                                         deliberately.
-      analytics.example.invalid        the Tracker tracker.
 
     `script-src-attr 'none'` claws back most of what 'unsafe-inline' gives
     away. A bare `script-src` governs inline <script> elements AND inline event
@@ -168,7 +151,7 @@ def headers() -> str:
     the behaviour without it, so it costs nothing.
 
     `connect-src` carries 'self' for Zaraz's /cdn-cgi/zaraz/t beacon and the
-    collector for Tracker' own events. Nothing else may load and no other origin
+    beacon. Nothing else may load and no other origin
     may be connected to.
 
     RFC 8288 Link relations for agent discovery. `describedby` is the one
@@ -182,9 +165,9 @@ def headers() -> str:
         "  Content-Security-Policy: default-src 'none'; style-src 'self'; "
         "img-src 'self'; font-src 'self'; manifest-src 'self'; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
-        "script-src 'self' 'unsafe-inline' https://analytics.example.invalid; "
+        "script-src 'self' 'unsafe-inline'; "
         "script-src-attr 'none'; "
-        "connect-src 'self' https://analytics.example.invalid\n"
+        "connect-src 'self'\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  X-Content-Type-Options: nosniff\n"
         "  Permissions-Policy: geolocation=(), camera=(), microphone=(), "
@@ -306,7 +289,6 @@ def build(root: Path) -> None:
             "og_image": OG_IMAGE,
             "head_extra": _read_parts(root, page.get("head", []), "shared/head", ".html"),
             "jsonld": jsonld,
-            "analytics": TRACKER_TAG_404 if page["output"] == "404.html" else TRACKER_TAG,
             "header": header if chrome else "",
             "footer": footer if chrome else "",
             "scripts": scripts,

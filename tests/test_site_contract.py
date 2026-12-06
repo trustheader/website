@@ -405,23 +405,22 @@ class TestDiscoverySurface(unittest.TestCase):
 
 
 class TestSecurityHeaders(unittest.TestCase):
-    def test_pages_carry_only_the_three_known_script_shapes(self):
+    def test_pages_carry_only_the_two_known_script_shapes(self):
         """The CSP carries 'unsafe-inline', so it no longer stops a stray
         script from running - this test is what stops one instead. Every
-        <script> on a page must be one of exactly three known shapes, and a
-        fourth is a deliberate decision rather than something that slips in.
+        <script> on a page must be one of exactly two known shapes, and a
+        third is a deliberate decision rather than something that slips in.
 
         `type="application/ld+json"` is a data block: "prepare the script
         element" returns before the CSP check ever runs, so it was never
-        governed by script-src in the first place. The other two are the
-        analytics loaders the CSP exists to admit - Zaraz, same-origin, and
-        Tracker from the collector. Both are external src, never inline: an
+        governed by script-src in the first place. The other is the
+        analytics loader the CSP exists to admit, Zaraz, same-origin. It is
+        external src, never inline: an
         inline script here would now execute, which is exactly the regression
         worth catching."""
         allowed = (
             'type="application/ld+json"',
             'src="/cdn-cgi/zaraz/i.js"',
-            'src="https://analytics.example.invalid/t.js"',
         )
         for page in manifest():
             # Comments first: markup inside one never executes, and the head
@@ -434,6 +433,14 @@ class TestSecurityHeaders(unittest.TestCase):
                         any(shape in tag for shape in allowed),
                         f"unexpected script tag: {tag}",
                     )
+
+    def test_no_tracker_ships(self):
+        for page in manifest():
+            html_out = read(page["output"]).lower()
+            with self.subTest(page=page["url"]):
+                self.assertNotIn("analytics.example.invalid", html_out)
+                self.assertNotIn("tracker", html_out)
+                self.assertNotIn("pb_live_", html_out)
 
     def test_csp_is_present_and_closed(self):
         headers = read("_headers")
@@ -455,17 +462,18 @@ class TestSecurityHeaders(unittest.TestCase):
         # build.headers(): Zaraz appends a <script> it fills with innerHTML,
         # and a static-assets site has no nonce to give it. Because that
         # keyword is present, script-src no longer blocks a stray inline
-        # script - test_pages_carry_only_the_three_known_script_shapes is what
+        # script - test_pages_carry_only_the_two_known_script_shapes is what
         # guards that now. 'unsafe-eval' was never needed and must stay out.
         self.assertIn(
-            "script-src 'self' 'unsafe-inline' https://analytics.example.invalid;",
+            "script-src 'self' 'unsafe-inline';",
             headers,
         )
         # script-src-attr is what keeps 'unsafe-inline' from also re-permitting
         # onclick= and friends: a bare script-src governs inline elements and
         # inline handler attributes alike.
         self.assertIn("script-src-attr 'none';", headers)
-        self.assertIn("connect-src 'self' https://analytics.example.invalid\n", headers)
+        self.assertIn("connect-src 'self'\n", headers)
+        self.assertNotIn("analytics.example.invalid", headers)
         self.assertNotIn("unsafe-eval", headers)
         self.assertNotIn("unsafe-hashes", headers)
         self.assertNotIn("*", headers.split("Content-Security-Policy:")[1].split("\n")[0])
