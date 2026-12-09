@@ -45,7 +45,7 @@ just build                                   # -> site/
 just check                                   # Python checks, built-site tests and Wrangler dry-run
 
 uv run --locked python -m http.server 8000 --directory site # preview the built site
-bash scripts/render-images.sh                 # after editing og-trustheader.svg or favicon.svg
+just render-images                           # after editing og-trustheader.svg or favicon.svg
 ```
 
 Read the Wrangler dry-run output, not just the exit code. The preview server does not apply

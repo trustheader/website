@@ -17,6 +17,9 @@ build:
     uv run --locked python build.py
     test -s site/index.html
 
+render-images:
+    bash scripts/render-images.sh
+
 fmt:
     uv run --locked ruff format
 
