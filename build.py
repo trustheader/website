@@ -235,8 +235,10 @@ def llms_txt(pages: list[dict], site_url: str) -> str:
     lines.append("")
     lines.append("- Published by M7KNI Ltd (https://m7kni.com/), company number 17385187.")
     lines.append(
-        "- Assessment coverage: DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS,"
-        " TLS reporting, DANE and BIMI."
+        "- Assessment coverage: 21 checks across DMARC (RFC 9989/9990/9991), SPF, DKIM, DNSSEC,"
+        " MX hygiene, MTA-STS, TLS reporting, DANE, BIMI, blocklists, lookalikes and registrations,"
+        " plus alerting, enforcement rollout, hosted SPF/MTA-STS/BIMI, inbound analysis, container"
+        " SMTP probing, compliance exports and a read-only MCP server."
     )
     lines.append(
         "- The platform is licensed under the GNU Affero General Public License, version 3."

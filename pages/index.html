@@ -39,20 +39,20 @@
         <!-- The separator between subject and timestamp is drawn by CSS, not
              written here: the narrow layout puts the timestamp on its own line,
              where a leading middot is a bullet pointing at nothing. -->
-        <p class="th-panel__subject">example.com<span class="th-panel__when">2026-08-28 06:00Z</span></p>
+        <p class="th-panel__subject">example.com<span class="th-panel__when">2026-12-12 12:00Z</span></p>
       </div>
       <div class="th-stats">
         <div class="th-stat">
           <p class="th-stat__label">Checks</p>
-          <p class="th-stat__value">12</p>
+          <p class="th-stat__value">21</p>
         </div>
         <div class="th-stat th-stat--ok">
           <p class="th-stat__label">Pass</p>
-          <p class="th-stat__value">9</p>
+          <p class="th-stat__value">17</p>
         </div>
         <div class="th-stat th-stat--warn">
           <p class="th-stat__label">Warn</p>
-          <p class="th-stat__value">1</p>
+          <p class="th-stat__value">2</p>
         </div>
         <div class="th-stat th-stat--fail">
           <p class="th-stat__label">Fail</p>
@@ -119,7 +119,7 @@
       <p class="th-skipped-note__body">No VMC is published, so the BIMI check could not run. It is reported as skipped and left out of the score, which is not the same as passing.</p>
     </div>
 
-    <div class="th-panel__foot">Showing 5 of 12 checks.</div>
+    <div class="th-panel__foot">Showing 5 of 21 checks.</div>
   </div>
 </section>
 
@@ -151,9 +151,9 @@
         <p class="th-surface__body">Modules cover DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI. A skipped check is never counted as a pass.</p>
       </div>
       <div class="th-facts">
-        <p>Pass, fail, warn, info, skipped and error kept distinct</p>
-        <p>Sending sources enriched with <span class="th-mono">rDNS</span>, <span class="th-mono">FCrDNS</span> and <span class="th-mono">ASN</span></p>
-        <p>An optional external prober supplies live SMTP evidence</p>
+        <p>Pass, fail, warn, info, skipped and error kept distinct across 21 checks</p>
+        <p>Sending sources enriched with <span class="th-mono">rDNS</span>, <span class="th-mono">FCrDNS</span> and <span class="th-mono">ASN</span>, plus DKIM rotation, blocklist, lookalike and registration monitoring</p>
+        <p>Built-in container SMTP probing, inbound mail analysis, alerting digests and enforcement rollout guidance</p>
       </div>
     </div>
 
@@ -165,9 +165,9 @@
         <p class="th-surface__body">The anonymous surfaces mail infrastructure needs to reach run apart from the dashboard, so nothing public can see tenant report data.</p>
       </div>
       <div class="th-facts">
-        <p>Hosted MTA-STS policy at <span class="th-mono">/.well-known/mta-sts.txt</span></p>
+        <p>Hosted MTA-STS policy at <span class="th-mono">/.well-known/mta-sts.txt</span>, plus hosted SPF and BIMI assets</p>
         <p>TLS reports accepted at <span class="th-mono">POST /v1/tls</span></p>
-        <p>An authenticated API and dashboard for report detail</p>
+        <p>Authenticated console, REST API, compliance exports and read-only MCP endpoint</p>
       </div>
     </div>
   </div>
@@ -180,20 +180,20 @@
 
   <div class="th-row th-row--first th-step">
     <span class="th-row__index">01</span>
-    <h3 class="th-step__title">Add the records</h3>
+    <h3 class="th-step__title">Publish reporting records</h3>
     <p class="th-step__body">Publish the DMARC, MTA-STS and TLS reporting records that point at TrustHeader for each domain you monitor.</p>
   </div>
 
   <div class="th-row th-step">
     <span class="th-row__index">02</span>
-    <h3 class="th-step__title">Update the records</h3>
-    <p class="th-step__body">Change policy or reporting addresses as your setup changes; TrustHeader keeps receiving.</p>
+    <h3 class="th-step__title">Triage senders and posture</h3>
+    <p class="th-step__body">Review parsed aggregate, failure and TLS reports alongside 21 scheduled DNS and SMTP checks, alerting and inbound header evidence.</p>
   </div>
 
   <div class="th-row th-row--last th-step">
     <span class="th-row__index">03</span>
-    <h3 class="th-step__title">Get reporting data</h3>
-    <p class="th-step__body">Reports get parsed, assessed and stored, ready to view in the dashboard or pull from the API.</p>
+    <h3 class="th-step__title">Enforce with evidence</h3>
+    <p class="th-step__body">Move from monitoring to enforcement using rollout readiness, managed records, compliance evidence packs and the API or MCP server.</p>
   </div>
 </section>
 

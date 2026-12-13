@@ -7,13 +7,14 @@
   "url": "https://trustheader.app/",
   "description": "An email-security reporting and posture platform for DMARC aggregate reports, DMARC failure reports and SMTP TLS reports. It keeps the original payload, parses and normalises report detail, enriches observed sending sources, and exposes report data through an authenticated API.",
   "featureList": [
-    "DMARC aggregate and failure report ingest over email",
+    "DMARC aggregate and failure report ingest over email (RFC 9989, RFC 9990, RFC 9991)",
     "SMTP TLS report ingest over email and HTTPS",
     "Immutable raw payload archive with bounded retention for failure-sensitive messages",
-    "Assessment checks for DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI",
+    "21 scheduled assessment checks covering DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE, BIMI, blocklists, lookalikes and domain registrations",
     "Sending-source enrichment with reverse DNS, forward-confirmed reverse DNS and ASN",
-    "Hosted MTA-STS policy serving",
-    "Authenticated report API and dashboard"
+    "Alerting rules, digests and webhooks, enforcement rollout guidance and compliance evidence packs",
+    "Hosted MTA-STS policies, hosted dynamic SPF, hosted BIMI assets and built-in container SMTP probing",
+    "Inbound mail header analysis, authenticated console, REST API and read-only MCP endpoint"
   ],
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "publisher": {

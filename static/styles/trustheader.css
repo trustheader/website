@@ -59,6 +59,22 @@ a:hover { color: var(--color-accent-hover); }
   outline-offset: 2px;
 }
 
+.th-skip {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-3);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--font-size-sm);
+}
+
+.th-skip:focus {
+  left: var(--space-4);
+}
+
 /* The masthead does not stick, so an anchor target does not land behind it.
    This is the browser's own breathing room, not a header correction. */
 [id] { scroll-margin-top: var(--space-4); }
@@ -146,6 +162,8 @@ a:hover { color: var(--color-accent-hover); }
   gap: var(--space-3);
   color: var(--color-fg-default);
 }
+
+.th-lockup:hover { color: var(--color-fg-default); }
 
 .th-lockup__mark { flex: none; }
 
