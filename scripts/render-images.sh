@@ -13,10 +13,9 @@
 #
 # Run after editing either SVG:  bash scripts/render-images.sh
 #
-# Why a browser and not rsvg-convert: the OG card is set in Hanken Grotesk and
-# JetBrains Mono, which are vendored as .woff2 under static/fonts/ and are NOT
-# installed on the machine. rsvg-convert resolves fonts through fontconfig,
-# which does not read woff2, so it sees neither and silently falls back to
+# Why a browser and not rsvg-convert: the OG card uses Space Grotesk,
+# vendored as .woff2 under static/fonts/. rsvg-convert resolves fonts through fontconfig,
+# which does not read woff2, so it can silently fall back to
 # Helvetica - a clean exit and a wrong card. Passing FONTCONFIG_FILE at a
 # directory holding a .ttf build does not help either: on macOS rsvg ignores
 # it, and both renders come out byte-identical.
@@ -56,7 +55,7 @@ for source, page, width, height in CARDS:
         '<!doctype html><html><head><meta charset="utf-8">'
         # fonts.css, not trustheader.css: the cards state their own colours as
         # sRGB literals (an SVG cannot read a custom property) and need only
-        # the two @font-face declarations. It is the single vendored copy of
+        # the shared @font-face declarations. It is the single vendored copy of
         # them, so the card is set in exactly the faces the page is.
         '<link rel="stylesheet" href="/styles/fonts.css">'
         "<style>html,body{margin:0;padding:0}"

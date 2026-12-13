@@ -1,19 +1,8 @@
-<!-- Body fragment. No <html>, <head> or <body> - build.py composes this into
-     shared/base.html.
+<!-- The assessment uses illustrative data. The public site has no sign-up flow. -->
 
-     Every value and every sentence here is transcribed from the Claude Design
-     artboards in the "TrustHeader Marketing Site" project:
-     TrustHeaderPage.dc.html at 1440 and TrustHeaderPageMobile.dc.html at 390.
-     The artboards inline every style declaration; nothing here does, because an
-     inline value cannot respond to a theme. Colour, spacing and type live in
-     static/styles/trustheader.css, mapped onto the design system's tokens.
-
-     No signup, no trial, no pricing, and no "request access" affordance. There
-     is nothing shippable to request and no intake address to publish, so the
-     page carries no control that promises one. -->
-
-<section class="th-shell th-hero">
-  <h1 class="th-hero__title">Ingest, assess, report</h1>
+<div class="th-shell th-introduction">
+<section class="th-hero">
+  <h1 class="th-hero__title">Ingest, assess, <span>report</span></h1>
   <p class="th-hero__lead">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it.</p>
 
   <!-- The honesty guarantee. It is the argument the product is built on, so it
@@ -24,18 +13,16 @@
   </div>
 
   <div class="th-hero__actions">
-    <a class="th-btn" href="#surfaces">How it works</a>
+    <a class="th-btn" href="#surfaces">How it works<svg data-icon="ArrowDown" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"></path></svg></a>
   </div>
 </section>
 
-<!-- The product moment: what a finding actually looks like. Domains, checks and
-     verdicts are machine text and set in the mono face; the derivation column
-     is prose about machine text, so it is the UI face with mono inside it. -->
-<section class="th-shell th-assessment">
+<!-- Keep the evidence in reading order on wide screens and in a narrow window. -->
+<section class="th-assessment" aria-labelledby="assessment-title">
   <div class="th-panel">
     <div class="th-panel__head">
       <div>
-        <p class="th-label th-panel__label">Latest assessment</p>
+        <h2 id="assessment-title" class="th-label th-panel__label">Latest assessment</h2>
         <!-- The separator between subject and timestamp is drawn by CSS, not
              written here: the narrow layout puts the timestamp on its own line,
              where a leading middot is a bullet pointing at nothing. -->
@@ -80,48 +67,47 @@
       <span class="th-find__stacked-label">Findings</span>
     </div>
 
-    <!-- Shape AND word on every verdict, never colour alone: ■ PASS, ◆ WARN,
-         ● FAIL, □ SKIPPED. FOUNDATIONS.md requires it, and it is also the only
-         way the table survives greyscale. -->
+    <!-- A visible verdict and a distinct Phosphor symbol survive greyscale. -->
     <div class="th-find">
       <span class="th-find__domain">example.com</span>
       <span class="th-find__check">DKIM signature</span>
-      <span class="th-find__verdict th-find__verdict--ok">■ PASS</span>
+      <span class="th-find__verdict th-find__verdict--ok"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
       <span class="th-find__note"></span>
     </div>
     <div class="th-find">
       <span class="th-find__domain">example.com</span>
       <span class="th-find__check">MTA-STS policy</span>
-      <span class="th-find__verdict th-find__verdict--ok">■ PASS</span>
+      <span class="th-find__verdict th-find__verdict--ok"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
       <span class="th-find__note"></span>
     </div>
     <div class="th-find">
       <span class="th-find__domain">mail.example.com</span>
       <span class="th-find__check">DMARC policy</span>
-      <span class="th-find__verdict th-find__verdict--warn">◆ WARN</span>
+      <span class="th-find__verdict th-find__verdict--warn"><svg data-icon="Warning" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.34"></path><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"></path></svg><span>WARN</span></span>
       <span class="th-find__note"><span class="th-mono">p=none</span> inherited from org domain</span>
     </div>
     <div class="th-find">
       <span class="th-find__domain">example.com</span>
       <span class="th-find__check">DANE</span>
-      <span class="th-find__verdict th-find__verdict--fail">● FAIL</span>
+      <span class="th-find__verdict th-find__verdict--fail"><svg data-icon="WarningOctagon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,91.55v72.9a8,8,0,0,1-2.34,5.66l-51.55,51.55a8,8,0,0,1-5.66,2.34H91.55a8,8,0,0,1-5.66-2.34L34.34,170.11A8,8,0,0,1,32,164.45V91.55a8,8,0,0,1,2.34-5.66L85.89,34.34A8,8,0,0,1,91.55,32h72.9a8,8,0,0,1,5.66,2.34l51.55,51.55A8,8,0,0,1,224,91.55Z" opacity="0.34"></path><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"></path></svg><span>FAIL</span></span>
       <span class="th-find__note">no TLSA record at <span class="th-mono">mx2</span></span>
     </div>
     <div class="th-find th-find--skipped">
       <span class="th-find__domain">example.com</span>
       <span class="th-find__check">BIMI</span>
-      <span class="th-find__verdict th-find__verdict--skipped">□ SKIPPED</span>
+      <span class="th-find__verdict th-find__verdict--skipped"><svg data-icon="MinusCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>SKIPPED</span></span>
       <span class="th-find__note">no VMC published, so the check could not run</span>
     </div>
 
     <div class="th-skipped-note">
-      <span class="th-label th-skipped-note__label">□ Skipped</span>
+      <span class="th-label th-skipped-note__label"><svg data-icon="MinusCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg>Skipped</span>
       <p class="th-skipped-note__body">No VMC is published, so the BIMI check could not run. It is reported as skipped and left out of the score, which is not the same as passing.</p>
     </div>
 
     <div class="th-panel__foot">Showing 5 of 21 checks.</div>
   </div>
 </section>
+</div>
 
 <section id="surfaces" class="th-surfaces">
   <div class="th-shell">
@@ -130,7 +116,7 @@
     <p class="th-section-lead">They are kept structurally separate, so the parts mail infrastructure can reach never touch the authenticated dashboard.</p>
 
     <div class="th-row th-row--first th-surface">
-      <span class="th-row__index th-surface__index">01</span>
+      <span class="th-row__index th-surface__index"><svg data-icon="TrayArrowDown" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48V160H179.31a8,8,0,0,0-5.66,2.34l-19.31,19.32a8,8,0,0,1-5.66,2.34H107.31a8,8,0,0,1-5.66-2.34L82.34,162.34A8,8,0,0,0,76.68,160H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.34"></path><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V152h-28.7A15.86,15.86,0,0,0,168,156.69L148.69,176H107.31L88,156.68A15.89,15.89,0,0,0,76.69,152H48V48Zm0,160H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40ZM90.34,125.66a8,8,0,0,1,11.32-11.32L120,132.69V72a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0Z"></path></svg>01</span>
       <div>
         <p class="th-label th-surface__kicker">Ingest</p>
         <h3 class="th-surface__title">Report ingest and archive</h3>
@@ -144,7 +130,7 @@
     </div>
 
     <div class="th-row th-surface">
-      <span class="th-row__index th-surface__index">02</span>
+      <span class="th-row__index th-surface__index"><svg data-icon="MagnifyingGlass" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M192,112a80,80,0,1,1-80-80A80,80,0,0,1,192,112Z" opacity="0.34"></path><path d="M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg>02</span>
       <div>
         <p class="th-label th-surface__kicker">Assess</p>
         <h3 class="th-surface__title">Assessment checks</h3>
@@ -158,7 +144,7 @@
     </div>
 
     <div class="th-row th-row--last th-surface">
-      <span class="th-row__index th-surface__index">03</span>
+      <span class="th-row__index th-surface__index"><svg data-icon="Broadcast" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M160,128a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z" opacity="0.34"></path><path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm73.71,7.14a80,80,0,0,1-14.08,22.2,8,8,0,0,1-11.92-10.67,63.95,63.95,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67,80.08,80.08,0,0,1,14.08,84.47ZM69,103.09a64,64,0,0,0,11.26,67.58,8,8,0,0,1-11.92,10.67,79.93,79.93,0,0,1,0-106.67A8,8,0,1,1,80.29,85.34,63.77,63.77,0,0,0,69,103.09ZM248,128a119.58,119.58,0,0,1-34.29,84,8,8,0,1,1-11.42-11.2,103.9,103.9,0,0,0,0-145.56A8,8,0,1,1,213.71,44,119.58,119.58,0,0,1,248,128ZM53.71,200.78A8,8,0,1,1,42.29,212a119.87,119.87,0,0,1,0-168,8,8,0,1,1,11.42,11.2,103.9,103.9,0,0,0,0,145.56Z"></path></svg>03</span>
       <div>
         <p class="th-label th-surface__kicker">Serve</p>
         <h3 class="th-surface__title">Hosted policy and endpoints</h3>

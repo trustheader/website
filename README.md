@@ -29,7 +29,7 @@ is published.
 It deploys as an **assets-only Cloudflare Worker** - no `main`, no script, no bindings. Response
 headers therefore come only from `_headers`; there is no Worker code to set them in.
 
-Styling is **m7kni design system v2**, vendored rather than linked. `tokens.css` and `fonts.css` are
+Styling uses a local copy of **Orbit**, the m7kni design system. `tokens.css` and `fonts.css` are
 copies of the design system's own files, `tokens-auto-dark.css` is the dark block restated under
 `prefers-color-scheme` because this site has no theme toggle, and `trustheader.css` is the only
 stylesheet authored here. It states no colour of its own: every value is a token, and a test fails
@@ -62,10 +62,8 @@ and live. `AGENTS.md` records the identifiers.
 
 ## The design
 
-The approved design is the "TrustHeader Marketing Site" Claude Design project: `TrustHeaderPage`
-(desktop) and `TrustHeaderPageMobile`, both themes. It is the spec; its copy and structure are final.
-It implements m7kni design system v2, whose own `FOUNDATIONS.md` is frozen and answers most questions
-about why this site looks the way it does.
+The "TrustHeader Marketing Site" artboards define the copy. Orbit defines the visual language.
+Read the [design notes](reference/design.md) for the source of the tokens, font, icons and mark.
 
 Before reading or changing anything here, read **`AGENTS.md`** - it records the decisions, the
 approved deviations from the design, the deliberate omissions, and the traps.

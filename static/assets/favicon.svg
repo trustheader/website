@@ -1,31 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TrustHeader"><title>TrustHeader</title>
-<!--
-  The site icon, and the source scripts/render-images.sh rasterises into
-  apple-touch-icon.png (180) and favicon-32.png (32).
-
-  The mark is the official one, copied from
-  https://design.m7kni.io/brand/trustheader/mark-small.svg and never redrawn.
-  mark-small is the stroke 4 variant, which brand/construction.md names as the
-  one to use at 24px and below, favicons included.
-
-  Composition follows the same doc's app-icon rule: the mark seated at 60% of
-  the tile (38.4 of 64, so translate 12.8 and scale 0.5333) on
-  color-bg-accent-soft, the mark itself color-bg-accent. No rounded rectangle
-  is baked in: the platform masks the tile and a second radius shows through as
-  a seam.
-
-  An SVG cannot read a CSS custom property, so the two colours are the light
-  token values converted to sRGB. Re-derive them from styles/tokens.css if the
-  tokens change; never drift them here.
-
-    #e4eef4  color-bg-accent-soft
-    #1d6a8a  color-bg-accent
--->
-<rect width="64" height="64" fill="#e4eef4"/>
-<g transform="translate(12.8, 12.8) scale(0.5333)" fill="none" stroke="#1d6a8a" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter">
-  <rect x="9" y="27" width="38" height="28" rx="3"/>
-  <path d="M9 30l19 14 19-14"/>
-  <circle cx="56" cy="14" r="7"/>
-  <circle cx="56" cy="14" r="2" fill="#1d6a8a" stroke="none"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" role="img">
+  <title>TrustHeader</title>
+  <rect width="88" height="88" fill="#003f40"/>
+  <g transform="translate(8 8)"><g fill="#8cebd2"><path d="M5 29 27 46q4 3 8 0l22-17q6 1 9 0v23q0 11-11 11H16Q5 63 5 52ZM8 24q3-5 10-5h24q1 3 4 6l-15 12Z"/></g><g fill="#ffbf47" color="#ffbf47"><path fill-rule="evenodd" d="M69 14a12 12 0 1 1-24 0 12 12 0 1 1 24 0Zm-7 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/></g></g>
 </svg>

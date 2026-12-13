@@ -1,66 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="TrustHeader - ingest, assess, report. A skipped check is never a pass.">
-<title>TrustHeader - ingest, assess, report.</title>
-<!--
-  Open Graph and Twitter card. Source for og-trustheader.png, which is what
-  og:image and twitter:image point at; the PNG is what ships, because social
-  unfurlers do not render SVG. Rasterise with scripts/render-images.sh.
-
-  That script drives headless Chrome, not rsvg-convert, and it injects
-  styles/fonts.css into the page it renders this into. rsvg resolves fonts
-  through fontconfig, which does not read woff2, so it would render the card in
-  a fallback face and exit cleanly. The card carries no font-face of its own on
-  purpose: styles/fonts.css is the single vendored declaration of the brand
-  type and a second copy here would be a second thing to drift.
-
-  XML forbids a double hyphen inside a comment, which is why no CSS custom
-  property is spelled out below.
-
-  The card is the landing page's own masthead, headline and claim, set on the
-  design system. An SVG cannot read a CSS custom property, so every colour is
-  the light token value converted from OKLCH to sRGB. Re-derive from
-  styles/tokens.css if a token changes; never drift one here.
-
-    #eef3f6  color-bg-canvas
-    #f6fafb  color-bg-surface
-    #d9dfe2  color-border-default
-    #192124  color-fg-default
-    #384146  color-fg-soft
-    #59666b  color-fg-muted
-    #1d6a8a  color-bg-accent
--->
-<style>
-  .sans { font-family: "Hanken Grotesk", system-ui, sans-serif; }
-  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; letter-spacing: 1.5px; text-transform: uppercase; }
-</style>
-
-<rect width="1200" height="630" fill="#eef3f6"/>
-
-<!-- masthead band, the same surface over canvas split the page draws -->
-<rect width="1200" height="112" fill="#f6fafb"/>
-<rect y="111" width="1200" height="1" fill="#d9dfe2"/>
-
-<!-- lockup: the official mark, never redrawn, at cap height beside live text -->
-<g transform="translate(80, 34) scale(0.6111)" fill="none" stroke="#192124" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
-  <rect x="9" y="27" width="38" height="28" rx="3"/>
-  <path d="M9 30l19 14 19-14"/>
-  <circle cx="56" cy="14" r="7"/>
-  <circle cx="56" cy="14" r="2" fill="#192124" stroke="none"/>
-</g>
-<text class="sans" x="136" y="66" font-size="30" font-weight="600" letter-spacing="-0.3" fill="#192124">TrustHeader</text>
-
-<text class="mono" x="1120" y="61" text-anchor="end" font-size="14" font-weight="500" fill="#59666b">Self-hostable · under active development</text>
-
-<!-- headline, then the claim the product is built on -->
-<text class="sans" x="80" y="252" font-size="58" font-weight="600" letter-spacing="-1.5" fill="#192124">Ingest, assess, report</text>
-<text class="sans" x="80" y="322" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#192124">A skipped check is never a pass.</text>
-
-<!-- one accent rule, the only place the interactive colour appears -->
-<rect x="80" y="356" width="88" height="2" fill="#1d6a8a"/>
-
-<text class="sans" x="80" y="424" font-size="24" fill="#384146">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports,</text>
-<text class="sans" x="80" y="460" font-size="24" fill="#384146">archives the original payload, and runs authentication and hygiene checks against it.</text>
-
-<rect x="80" y="548" width="1040" height="1" fill="#d9dfe2"/>
-<text class="mono" x="80" y="586" font-size="16" fill="#59666b">trustheader.app</text>
-<text class="mono" x="1120" y="586" text-anchor="end" font-size="16" fill="#59666b">DMARC · SPF · DKIM · DNSSEC · MTA-STS · TLS-RPT · DANE · BIMI</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Space Grotesk, system-ui, sans-serif">
+  <rect width="1200" height="630" fill="#003f40"/>
+  <g stroke="#8cebd2" stroke-opacity=".2" stroke-width="2" fill="none">
+    <circle cx="1090" cy="280" r="156"/>
+    <circle cx="1090" cy="280" r="194"/>
+    <circle cx="1090" cy="280" r="232"/>
+  </g>
+  <g transform="translate(60 32) scale(.84)"><g fill="#8cebd2"><path d="M5 29 27 46q4 3 8 0l22-17q6 1 9 0v23q0 11-11 11H16Q5 63 5 52ZM8 24q3-5 10-5h24q1 3 4 6l-15 12Z"/></g><g fill="#ffbf47" color="#ffbf47"><path fill-rule="evenodd" d="M69 14a12 12 0 1 1-24 0 12 12 0 1 1 24 0Zm-7 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/></g></g>
+  <g fill="#ffffff">
+    <text x="137" y="74" font-size="36" font-weight="700">TrustHeader</text>
+    <text x="1136" y="68" text-anchor="end" font-size="19" font-weight="500">Self-hostable · under active development</text>
+    <text x="60" y="248" font-size="88" font-weight="700" letter-spacing="-4">Ingest, assess, report</text>
+    <text x="64" y="323" font-size="43" font-weight="600" fill="#8cebd2">A skipped check is never a pass.</text>
+    <text x="64" y="411" font-size="24">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports,</text>
+    <text x="64" y="448" font-size="24">archives the original payload, and runs authentication and hygiene checks against it.</text>
+    <path d="M64 534H1136" stroke="#8cebd2" stroke-opacity=".45"/>
+    <text x="64" y="586" font-size="21" font-weight="600" fill="#ffbf47">trustheader.app</text>
+    <text x="1136" y="586" text-anchor="end" font-size="18">DMARC · SPF · DKIM · DNSSEC · MTA-STS · TLS-RPT · DANE · BIMI</text>
+  </g>
 </svg>

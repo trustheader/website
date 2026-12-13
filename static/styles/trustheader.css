@@ -1,850 +1,392 @@
-/* TrustHeader - trustheader.app.
- *
- * The only stylesheet this site authors. tokens.css and tokens-auto-dark.css
- * hold the m7kni design system v2 palette and scale, fonts.css holds the two
- * brand faces, and everything below composes them.
- *
- * NO COLOUR IS STATED HERE. Not a hex, not an oklch(), not an rgb(). Every
- * colour is a var(--color-*) from tokens.css, and a contract test fails the
- * build on a literal. A colour the page needs and the tokens do not have is a
- * question for the design system, not a local addition - if one is ever
- * derived here it goes through color-mix() against a token, which
- * FOUNDATIONS.md requires so in-surface furniture survives every row state.
- *
- * v2 tokens.css is custom properties and nothing else - no reset, no base
- * layer, no body rule. Unlike v1 it does NOT supply border-box, the body
- * colour and family, link colour or :focus-visible, so this file does. Do not
- * delete those blocks expecting the token file to cover them.
- *
- * Values come from the Claude Design artboards in the "TrustHeader Marketing
- * Site" project: TrustHeaderPage.dc.html at 1440 and TrustHeaderPageMobile
- * .dc.html at 390. The artboards inline every declaration; nothing here is
- * inline, because an inline value cannot respond to a theme. Where the two
- * artboards give a size at each width, the value between them is a linear
- * clamp() rather than a breakpoint step.
- *
- * Type above the token scale (52 / 34 / 26 / 20 / 18px display sizes) is
- * marketing display type and is drawn that way; the token scale
- * (10 / 11 / 12.5 / 13.5 / 15 / 18 / 24) carries everything else.
- */
+/* Orbit. All colours, surfaces, radii and interaction timing come from tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
 
-/* ── Reset and page ───────────────────────────────────────────────────── */
-
-*,
-*::before,
-*::after { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: var(--color-bg-canvas);
-  color: var(--color-fg-default);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-md);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+html {
+  scroll-behavior: smooth;
+  color-scheme: light dark;
 }
 
-img { max-width: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--color-fg-default);
+  background: var(--color-bg-canvas);
+  font: var(--font-weight-regular) 1rem/1.55 var(--font-family-sans);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+}
 
-svg { display: block; }
-
+h1, h2, h3, p { margin: 0; }
+svg { display: block; flex: none; }
+main { flex: 1; }
 a { color: var(--color-bg-accent); text-decoration: none; }
-
-a:hover { color: var(--color-accent-hover); }
-
 :focus-visible {
-  outline: 2px solid var(--color-bg-accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-bg-accent);
+  outline-offset: var(--space-1);
 }
 
 .th-skip {
-  position: absolute;
-  left: -9999px;
+  position: fixed;
+  z-index: 2;
   top: var(--space-3);
-  z-index: 10;
+  left: var(--space-3);
   padding: var(--space-2) var(--space-4);
   background: var(--color-bg-surface);
-  color: var(--color-fg-default);
-  border: 1px solid var(--color-border-strong);
-  font-size: var(--font-size-sm);
+  border-radius: var(--radius-control);
+  transform: translateY(-160%);
 }
 
-.th-skip:focus {
-  left: var(--space-4);
-}
+.th-skip:focus { transform: none; outline-color: var(--color-bg-action); }
+.th-shell { width: min(100% - 2 * clamp(1rem, 5vw, 6rem), 81rem); margin-inline: auto; }
 
-/* The masthead does not stick, so an anchor target does not land behind it.
-   This is the browser's own breathing room, not a header correction. */
-[id] { scroll-margin-top: var(--space-4); }
-
-/* Motion is 120-200ms ease-out everywhere, per FOUNDATIONS.md. Reduced motion
-   collapses all of it, smooth scrolling included - scroll-behavior is neither
-   a transition nor an animation, so a blanket duration override misses it. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0ms !important;
-    animation-duration: 0ms !important;
-  }
-}
-
-/* ── Shell ────────────────────────────────────────────────────────────── */
-
-/* 1120px content, 32px gutters, matching the 1440 artboard. The gutter drops
-   to 20px on the narrow layout, which is what the 390 artboard draws. */
-:root { --th-gutter: var(--space-8); }
-
-.th-shell {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding-left: var(--th-gutter);
-  padding-right: var(--th-gutter);
-}
-
-/* ── Shared type ──────────────────────────────────────────────────────── */
-
-/* Mono, uppercase, tracked. The micro-label is the system's smallest voice and
-   it is always machine text. */
 .th-label {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-fg-muted);
-}
-
-.th-mono { font-family: var(--font-family-mono); }
-
-.th-eyebrow { margin: 0 0 var(--space-4); }
-
-.th-h2 {
-  margin: 0;
-  font-size: clamp(26px, 1.1vw + 21.7px, 34px);
-  line-height: 1.12;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.02em;
 }
 
-.th-section-lead {
-  margin: var(--space-4) 0 0;
-  font-size: clamp(14px, 0.14vw + 13.5px, 15px);
-  color: var(--color-fg-soft);
-  max-width: 660px;
-  text-wrap: pretty;
+.th-mono, .th-panel, .th-row__index {
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── Masthead ─────────────────────────────────────────────────────────── */
-
-.th-masthead {
-  border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface);
+.th-masthead, .th-footer, .th-status {
+  background: var(--color-bg-nav);
+  color: var(--color-fg-on-nav);
 }
 
-.th-masthead__inner {
-  min-height: 76px;
+.th-masthead__inner, .th-footer__inner, .th-status__inner {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  align-items: center;
+  gap: var(--space-4);
 }
 
-/* Mark plus live text, never an outlined-text SVG lockup - brand/
-   construction.md. The wordmark is semibold at the mark's cap height. */
+.th-masthead__inner { min-height: 5rem; }
 .th-lockup {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--color-fg-default);
+  color: inherit;
+  border-radius: var(--radius-control);
 }
 
-.th-lockup:hover { color: var(--color-fg-default); }
-
-.th-lockup__mark { flex: none; }
-
-.th-lockup__name {
-  font-size: 18px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.01em;
+.th-lockup:focus-visible { outline-color: var(--color-bg-nav-selected); }
+.th-lockup__name { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); letter-spacing: -.035em; }
+.th-masthead__status { font-weight: var(--font-weight-medium); }
+.th-masthead__status::before {
+  content: "";
+  display: inline-block;
+  margin-right: var(--space-2);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-action);
 }
 
-.th-masthead__status { margin: 0; }
-
-/* ── Hero ─────────────────────────────────────────────────────────────── */
-
-.th-hero { padding-top: 88px; }
+/* The claim and the evidence share the first screen on a desktop. */
+.th-introduction, .th-notfound {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 5rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
 
 .th-hero__title {
-  margin: 0;
-  font-size: clamp(34px, 2.47vw + 24.4px, 52px);
-  line-height: 1.04;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.025em;
-  max-width: 720px;
+  font-size: clamp(3.5rem, 5.45vw, 5.5rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.05em;
+  line-height: 1.01;
+  text-wrap: balance;
 }
 
-.th-hero__lead {
-  margin: var(--space-6) 0 0;
-  font-size: clamp(15px, 0.41vw + 13.4px, 18px);
-  line-height: 1.5;
+.th-hero__title span { color: var(--color-bg-accent); }
+.th-hero__lead, .th-notfound__lead, .th-section-lead {
+  margin-top: var(--space-5);
+  max-width: 60ch;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
   color: var(--color-fg-soft);
-  max-width: 700px;
-  text-wrap: pretty;
 }
 
-/* The honesty guarantee. Claim on the left, the qualification beside it. */
 .th-guarantee {
-  display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-  margin: 40px 0 0;
-  padding: var(--space-6) 0 0;
-  border-top: 1px solid var(--color-border-default);
-  max-width: 940px;
+  margin-top: var(--space-8);
+  padding-left: var(--space-4);
+  border-left: var(--space-1) solid var(--color-bg-accent);
 }
 
 .th-guarantee__claim {
-  margin: 0;
-  font-size: clamp(16px, 0.27vw + 14.9px, 18px);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.4;
-  flex: 0 0 300px;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.025em;
 }
 
-.th-guarantee__detail {
-  margin: 0;
-  color: var(--color-fg-muted);
-  max-width: 520px;
-  text-wrap: pretty;
-}
-
-.th-hero__actions {
-  display: flex;
-  gap: var(--space-3);
-  margin: var(--space-8) 0 0;
-}
-
-/* The one control on the page. Quiet by construction: the accent is the
-   colour that means "interactive", so it is the text, not the fill. */
+.th-guarantee__detail { margin-top: var(--space-1); color: var(--color-fg-soft); }
+.th-hero__actions { margin-top: var(--space-8); }
 .th-btn {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  gap: var(--space-3);
+  min-height: var(--row-narrow);
+  padding: var(--space-2) var(--space-5);
+  color: var(--color-fg-on-action);
+  background: var(--color-bg-action);
   border-radius: var(--radius-control);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-bg-accent);
-  background: var(--color-bg-surface);
-  transition:
-    background var(--duration-base) ease-out,
-    border-color var(--duration-base) ease-out;
+  box-shadow: inset 0 -2px color-mix(in oklab, currentColor 18%, transparent);
+  font-weight: var(--font-weight-bold);
+  transition: background-color var(--duration-base) var(--ease-glide);
 }
 
-.th-btn:hover {
-  color: var(--color-bg-accent);
-  background: var(--color-bg-accent-soft);
-  border-color: var(--color-bg-accent);
-}
-
-/* ── Assessment panel ─────────────────────────────────────────────────── */
-
-.th-assessment {
-  padding-top: 56px;
-  padding-bottom: 96px;
-}
+.th-btn:hover { background: color-mix(in oklab, var(--color-bg-action) 90%, currentColor); }
+.th-btn:active { box-shadow: none; }
 
 .th-panel {
+  overflow: hidden;
   border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-container);
   background: var(--color-bg-surface);
-}
-
-.th-panel__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-5) var(--space-6);
-  border-bottom: 1px solid var(--color-border-default);
-}
-
-.th-panel__label { margin: 0 0 var(--space-2); }
-
-.th-panel__subject {
-  margin: 0;
-  font-family: var(--font-family-mono);
   font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
+}
+
+.th-panel__head > div:first-child {
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-fg-on-nav);
+  background-color: var(--color-bg-nav);
+  background-image: repeating-radial-gradient(circle at 90% 140%,
+    transparent 0 24px,
+    color-mix(in oklab, var(--color-bg-nav-selected) 16%, transparent) 25px 26px,
+    transparent 27px 42px);
+}
+
+.th-panel__label { color: var(--color-bg-nav-selected); }
+.th-panel__subject {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  font-size: clamp(1.5rem, 2.25vw, 2rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.035em;
 }
 
 .th-panel__when {
-  color: var(--color-fg-muted);
-  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
 }
 
-.th-panel__when::before { content: " · "; }
-
-/* Divided cells, not card tiles - FOUNDATIONS.md, "Structure". */
 .th-stats {
-  display: flex;
-  align-items: stretch;
-  border: 1px solid var(--color-border-default);
-  background: var(--color-bg-raised);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-4);
 }
 
-.th-stat {
-  padding: var(--space-2) 18px var(--space-3);
-  min-width: 76px;
-}
-
-.th-stat + .th-stat { border-left: 1px solid var(--color-border-default); }
-
-.th-stat__label {
-  margin: 0 0 var(--space-1);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-fg-muted);
-}
-
+.th-stat { padding: var(--space-2); }
+.th-stat__label { font-weight: var(--font-weight-medium); color: var(--color-fg-soft); }
 .th-stat__value {
-  margin: 0;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: -.04em;
 }
 
 .th-stat--ok .th-stat__value { color: var(--color-status-ok); }
-
 .th-stat--warn .th-stat__value { color: var(--color-status-warn); }
-
 .th-stat--fail .th-stat__value { color: var(--color-status-fail); }
-
-/* Skipped is dimmed and set back onto the canvas on purpose: it is not a
-   result, and it must never read as one. Same treatment on its row below. */
-.th-stat--skipped {
-  min-width: 88px;
-  background: var(--color-bg-canvas);
+.th-stat--skipped, .th-find--skipped {
+  color: var(--color-fg-muted);
+  background: var(--color-status-info-bg);
 }
 
-.th-stat--skipped .th-stat__value { color: var(--color-fg-muted); }
-
-/* ── Findings table ───────────────────────────────────────────────────── */
+.th-stat--skipped { border-radius: var(--radius-group); }
 
 .th-find {
   display: grid;
-  grid-template-columns: 210px 200px 132px minmax(0, 1fr);
-  gap: 0 var(--space-5);
+  grid-template-columns: 1.1fr 1fr 6.5rem 1.85fr;
+  gap: var(--space-3);
   align-items: center;
-  padding: 0 var(--space-6);
-  min-height: 46px;
-  border-bottom: 1px solid var(--color-border-default);
-  transition: background var(--duration-fast) ease-out;
+  min-height: var(--row-table);
+  padding: var(--space-1) var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+  line-height: 1.4;
 }
 
 .th-find--head {
-  height: 34px;
-  min-height: 0;
-  background: var(--color-bg-canvas);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-fg-muted);
-}
-
-.th-find:not(.th-find--head):not(.th-find--skipped):hover {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   background: var(--color-bg-hover);
-}
-
-.th-find__domain {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-sm);
-}
-
-.th-find__check {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-sm);
   color: var(--color-fg-soft);
 }
 
-/* Shape AND word, never colour alone. A reader who cannot separate the three
-   status colours still reads the table. */
-.th-find__verdict {
-  font-family: var(--font-family-mono);
-  font-size: 12px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-}
-
-.th-find__verdict--ok { color: var(--color-status-ok); }
-
-.th-find__verdict--warn { color: var(--color-status-warn); }
-
-.th-find__verdict--fail { color: var(--color-status-fail); }
-
-.th-find__verdict--skipped { color: var(--color-fg-muted); }
-
-.th-find__note {
-  font-size: var(--font-size-sm);
-  color: var(--color-fg-muted);
-}
-
-/* A pass needs no derivation. An empty cell holds a wide-layout column open
-   and nothing else, so it is removed once the rows stack. */
-.th-find__note:empty { display: none; }
-
-/* The head row's narrow-layout label, and only that. */
 .th-find__stacked-label { display: none; }
-
-/* Every row of the table carries the same dim, canvas-set treatment for a
-   check that could not run. */
-.th-find--skipped {
-  background: var(--color-bg-canvas);
-  color: var(--color-fg-muted);
+.th-find__check { font-weight: var(--font-weight-semibold); }
+.th-find:not(.th-find--head):not(.th-find--skipped):hover { background: var(--color-bg-hover); }
+.th-find__note { color: var(--color-fg-soft); }
+.th-find:not(.th-find--head) .th-find__verdict, .th-skipped-note__label {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-status);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
-.th-find--skipped .th-find__domain,
-.th-find--skipped .th-find__check { color: var(--color-fg-muted); }
-
-/* The claim spelled out, so the row above cannot be misread as a pass. */
+.th-find__verdict > span { text-transform: lowercase; }
+.th-find__verdict > span::first-letter { text-transform: uppercase; }
+.th-find__verdict--ok { color: var(--color-status-ok); background: var(--color-status-ok-bg); }
+.th-find__verdict--warn { color: var(--color-status-warn); background: var(--color-status-warn-bg); }
+.th-find__verdict--fail { color: var(--color-status-fail); background: var(--color-status-fail-bg); }
+.th-find__verdict--skipped, .th-skipped-note__label { color: var(--color-status-info); }
 .th-skipped-note {
   display: flex;
-  gap: var(--space-5);
-  align-items: baseline;
-  padding: var(--space-4) var(--space-6);
-  background: var(--color-bg-canvas);
-  border-bottom: 1px solid var(--color-border-default);
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) 0;
 }
 
-.th-skipped-note__label { flex: 0 0 96px; }
-
-.th-skipped-note__body {
-  margin: 0;
-  color: var(--color-fg-soft);
-  max-width: 760px;
-  text-wrap: pretty;
-}
-
+.th-skipped-note__label { flex: none; padding-left: 0; }
+.th-skipped-note__body { color: var(--color-fg-soft); }
 .th-panel__foot {
-  padding: var(--space-3) var(--space-6);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   color: var(--color-fg-muted);
+  padding: var(--space-3) var(--space-6) var(--space-4);
 }
 
-/* ── Ruled rows: surfaces and steps ───────────────────────────────────── */
-
-.th-surfaces {
-  border-top: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface);
-  padding-top: 80px;
-  padding-bottom: 88px;
+/* Product surfaces and setup steps. */
+.th-surfaces, .th-steps, .th-status { padding-block: clamp(3rem, 6vw, 6rem); }
+.th-surfaces { background: var(--color-bg-hover); }
+.th-eyebrow { margin-bottom: var(--space-2); color: var(--color-bg-accent); }
+.th-h2 {
+  font-size: clamp(2.25rem, 4.1vw, 3.75rem);
+  line-height: 1.08;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.05em;
 }
 
-.th-steps {
-  padding-top: 80px;
-  padding-bottom: 88px;
-}
-
-/* Rules and hairlines, one container level fewer than feels natural. The
-   opening rule of each sequence is the strong border; the closing one is too,
-   so the block reads as a bounded run rather than a list that stops. */
+.th-section-lead { margin: var(--space-3) 0 var(--space-8); }
 .th-row {
   display: grid;
+  grid-template-columns: 4rem 1fr 1fr;
+  gap: clamp(1rem, 3.5vw, 3rem);
   align-items: start;
-  gap: 0 var(--space-12);
   border-top: 1px solid var(--color-border-default);
+  padding-block: var(--space-8);
 }
 
-.th-row--first {
-  margin-top: 48px;
-  border-top: 1px solid var(--color-border-strong);
-}
-
-.th-row--last { border-bottom: 1px solid var(--color-border-strong); }
-
+.th-row--last { padding-bottom: 0; }
+.th-row__index, .th-surface__kicker { color: var(--color-bg-accent); }
 .th-row__index {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.th-surface {
-  grid-template-columns: 64px minmax(0, 1.05fr) minmax(0, 0.95fr);
-  padding: 36px 0 var(--space-8);
-}
-
-.th-surface__kicker { margin: 0 0 var(--space-2); }
-
-.th-surface__title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.01em;
-}
-
-.th-surface__body {
-  margin: var(--space-3) 0 0;
-  color: var(--color-fg-soft);
-  max-width: 460px;
-  text-wrap: pretty;
-}
-
-/* A ruled list, not ticks in a card. */
-.th-facts {
-  display: flex;
-  flex-direction: column;
-}
-
-.th-facts p {
-  margin: 0;
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border-default);
-}
-
-.th-facts p:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.th-facts p:last-child { padding-bottom: 0; }
-
-.th-facts .th-mono { font-size: var(--font-size-sm); }
-
-.th-step {
-  grid-template-columns: 64px minmax(0, 320px) minmax(0, 1fr);
-  padding: var(--space-8) 0;
-}
-
-.th-step__title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: var(--font-weight-semibold);
-}
-
-.th-step__body {
-  margin: 0;
-  color: var(--color-fg-soft);
-  max-width: 560px;
-  text-wrap: pretty;
-}
-
-/* ── Development-status band ──────────────────────────────────────────── */
-
-.th-status {
-  background: var(--color-bg-inverse);
-  color: var(--color-fg-on-inverse);
-}
-
-.th-status__inner {
-  padding-top: var(--space-16);
-  padding-bottom: 68px;
-  display: flex;
-  gap: var(--space-16);
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.th-status__title {
-  margin: 0;
-  font-size: clamp(21px, 0.69vw + 18.3px, 26px);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.015em;
-  max-width: 460px;
-}
-
-/* Measured against the inverse surface at 8.1:1 in light and 8.2:1 in dark, so
-   it clears AA as body text. Opacity rather than a second foreground token
-   because the design system has one on-inverse ink and inventing a muted
-   variant here is exactly the local addition the token rules forbid. */
-.th-status__body {
-  margin: 0;
-  opacity: 0.78;
-  max-width: 460px;
-  text-wrap: pretty;
-}
-
-/* ── Footer ───────────────────────────────────────────────────────────── */
-
-.th-footer {
-  border-top: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface);
-}
-
-.th-footer__inner {
-  min-height: 68px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-xl);
 }
 
-.th-footer .th-lockup__name { font-size: var(--font-size-md); }
-
-.th-footer__meta {
-  display: flex;
-  gap: var(--space-6);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  color: var(--color-fg-muted);
+.th-row__index svg { width: 1.75rem; height: 1.75rem; }
+.th-surface__title, .th-step__title {
+  font-size: clamp(1.375rem, 2vw, 1.8125rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.035em;
+  line-height: 1.2;
 }
 
-.th-footer__meta p { margin: 0; }
-
-/* ── Not found ────────────────────────────────────────────────────────── */
-
-.th-notfound {
-  padding-top: 88px;
-  padding-bottom: 120px;
+.th-surface__title { margin-block: var(--space-1) var(--space-3); }
+.th-surface__body, .th-step__body { color: var(--color-fg-soft); max-width: 60ch; }
+.th-facts p { position: relative; padding-left: var(--space-5); }
+.th-facts p + p { margin-top: var(--space-3); }
+.th-facts p::before {
+  content: "";
+  position: absolute;
+  top: .55em;
+  left: 0;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-bg-accent);
 }
 
-.th-notfound__code {
-  margin: 0 0 var(--space-4);
-  font-variant-numeric: tabular-nums;
+.th-steps .th-row__index { font-size: var(--font-size-2xl); line-height: 1.2; }
+.th-status__title {
+  max-width: 22ch;
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  letter-spacing: -.045em;
 }
 
-.th-notfound__lead {
-  margin: var(--space-6) 0 0;
-  font-size: clamp(15px, 0.41vw + 13.4px, 18px);
-  line-height: 1.5;
-  color: var(--color-fg-soft);
-  max-width: 560px;
-  text-wrap: pretty;
+.th-status__body { max-width: 44ch; font-size: var(--font-size-xl); }
+.th-footer__inner {
+  border-top: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  padding-block: var(--space-6);
 }
 
-/* ── Narrow layout ────────────────────────────────────────────────────── */
+.th-footer .th-lockup__name { font-size: var(--font-size-xl); }
+.th-footer__meta { display: flex; gap: var(--space-5); font-size: var(--font-size-sm); }
+.th-notfound { grid-template-columns: 1.3fr 1fr; }
+.th-notfound__code { color: var(--color-bg-accent); margin-bottom: var(--space-4); }
+.th-signal {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.35;
+  background: repeating-radial-gradient(circle at center, transparent 0 34px,
+    color-mix(in oklab, var(--color-bg-nav-selected) 18%, transparent) 35px 36px,
+    transparent 37px 58px), var(--color-bg-nav);
+  border-radius: var(--radius-container);
+}
 
-/* One breakpoint carries every grid to a single column. Below it the 390
-   artboard applies: the findings table becomes stacked blocks, the ruled rows
-   lose their index column, and the panel loses its inner padding step. */
-@media (max-width: 860px) {
-  .th-hero { padding-top: 40px; }
+.th-signal svg { width: 43%; height: auto; }
 
-  .th-guarantee {
-    display: block;
-    margin-top: var(--space-8);
-    padding-top: var(--space-5);
+@media (max-width: 72rem) {
+  .th-introduction { grid-template-columns: 1fr; }
+  .th-hero { max-width: 45rem; }
+}
+
+@media (max-width: 53.75rem) {
+  .th-row { grid-template-columns: 1fr; gap: var(--space-3); }
+  .th-notfound { grid-template-columns: minmax(0, 1fr); }
+  .th-signal { aspect-ratio: 2; }
+  .th-signal svg { width: 30%; }
+  .th-status__inner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 45rem) {
+  .th-masthead__inner, .th-footer__inner, .th-footer__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
   }
-
-  .th-guarantee__detail { margin-top: var(--space-3); }
-
-  /* 44px is the touch target; 36px is the pointer height the artboard draws. */
-  .th-btn {
-    height: 44px;
-    padding: 0 18px;
-  }
-
-  .th-assessment {
-    padding-top: 36px;
-    padding-bottom: var(--space-16);
-  }
-
-  .th-panel__head {
-    display: block;
-    padding: var(--space-4) var(--space-4) 14px;
-  }
-
-  .th-panel__subject { font-size: 13px; }
-
-  /* The mono timestamp drops to its own line rather than wrapping mid-run,
-     and loses the separator with it. */
-  .th-panel__when {
-    display: block;
-    font-size: var(--font-size-xs);
-  }
-
-  .th-panel__when::before { content: none; }
-
-  /* Two columns, and Skipped keeps a full-width tinted row of its own. Cell
-     order is the source order at both widths: reordering here would put the
-     visual sequence out of step with the reading order. */
-  .th-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-width: 1px 0;
-  }
-
-  .th-stat {
-    padding: var(--space-3);
-    min-width: 0;
-  }
-
-  .th-stat + .th-stat { border-left: 0; }
-
-  .th-stat:nth-child(even) { border-left: 1px solid var(--color-border-default); }
-
-  .th-stat:nth-child(n + 3) { border-top: 1px solid var(--color-border-default); }
-
-  .th-stat__value { font-size: 20px; }
-
+  .th-masthead__inner { padding-block: var(--space-4); }
+  .th-masthead__status { font-size: var(--font-size-sm); }
+  .th-hero__title { font-size: clamp(2.875rem, 12vw, 4.125rem); }
+  .th-guarantee, .th-hero__actions { margin-top: var(--space-6); }
+  .th-panel__head > div:first-child { padding: var(--space-4); }
+  .th-stats { grid-template-columns: 1fr 1fr; padding: var(--space-3); }
   .th-stat--skipped {
     grid-column: 1 / -1;
-    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--space-3);
   }
-
-  .th-find {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  /* Domain and verdict share the first line, the check name sits under them,
-     and the derivation runs full width beneath. Same four elements, same
-     source order, so nothing is reordered - only placed. */
-  .th-find__domain { grid-column: 1; }
-
-  .th-find__verdict {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 11.5px;
-  }
-
-  .th-find__check {
-    grid-column: 1 / -1;
-    font-size: 12px;
-    color: var(--color-fg-muted);
-  }
-
-  .th-find__note {
-    grid-column: 1 / -1;
-    color: var(--color-fg-soft);
-  }
-
-  /* The head row's four column names label nothing once the rows stop being
-     columns, so the stacked label replaces them. */
-  .th-find--head {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .th-find--head .th-find__domain,
-  .th-find--head .th-find__check,
-  .th-find--head .th-find__verdict,
-  .th-find--head .th-find__note { display: none; }
-
-  .th-find__stacked-label { display: inline; }
-
-  .th-skipped-note {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .th-skipped-note__body { margin-top: var(--space-2); }
-
-  .th-panel__foot { padding: var(--space-3) var(--space-4); }
-
-  .th-surfaces,
-  .th-steps {
-    padding-top: var(--space-12);
-    padding-bottom: 52px;
-  }
-
-  .th-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .th-row--first { margin-top: var(--space-8); }
-
-  .th-surface { padding: var(--space-6) 0; }
-
-  .th-step { padding: 22px 0; }
-
-  /* The index stops holding a column and sits above the block it numbers.
-     The 390 artboard runs it inline with the kicker; it cannot be, because the
-     kicker is inside the content wrapper and the index is its grid sibling.
-     Faking it would take a float or an indent the artboard does not draw, so
-     the index takes its own line. */
-  .th-row__index {
-    font-size: 12px;
-    margin-bottom: var(--space-1);
-  }
-
-  .th-surface__title {
-    margin-top: var(--space-2);
-    font-size: 18px;
-  }
-
-  .th-surface__body {
-    max-width: none;
-    margin-bottom: var(--space-4);
-  }
-
-  .th-facts p:first-child {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-default);
-  }
-
-  .th-facts p { font-size: 13px; }
-
-  .th-step__title {
-    margin-top: var(--space-2);
-    font-size: 17px;
-  }
-
-  .th-step__body {
-    margin-top: var(--space-2);
-    max-width: none;
-  }
-
-  .th-status__inner {
-    display: block;
-    padding-top: 40px;
-    padding-bottom: 44px;
-  }
-
-  .th-status__title { max-width: none; }
-
-  .th-status__body {
-    margin-top: var(--space-3);
-    max-width: none;
-  }
-
-  .th-notfound {
-    padding-top: 40px;
-    padding-bottom: var(--space-16);
-  }
+  .th-find { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1); padding: var(--space-4); }
+  .th-find--head { padding-block: var(--space-2); }
+  .th-find--head > span { display: none; }
+  .th-find--head .th-find__stacked-label { display: block; }
+  .th-find__verdict { grid-column: 2; grid-row: 1 / span 2; }
+  .th-find__domain { font-size: var(--font-size-sm); }
+  .th-find__note { grid-column: 1 / -1; }
+  .th-find__note:empty { display: none; }
+  .th-skipped-note { flex-direction: column; padding-inline: var(--space-4); }
+  .th-panel__foot { padding-inline: var(--space-4); }
 }
 
-@media (max-width: 720px) {
-  :root { --th-gutter: var(--space-5); }
-
-  .th-masthead__inner {
-    display: block;
-    min-height: 0;
-    padding-top: 14px;
-    padding-bottom: var(--space-3);
-  }
-
-  .th-lockup { gap: var(--space-2); }
-
-  .th-lockup__name { font-size: 16px; }
-
-  .th-masthead__status { margin-top: var(--space-2); }
-
-  .th-footer__inner {
-    display: block;
-    min-height: 0;
-    padding-top: 18px;
-    padding-bottom: 22px;
-  }
-
-  .th-footer__meta {
-    gap: var(--space-4);
-    margin-top: var(--space-3);
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0ms !important; }
 }

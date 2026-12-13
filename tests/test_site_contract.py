@@ -107,7 +107,7 @@ def markup(relative: str) -> str:
 
 
 class TestDesignSystemRules(unittest.TestCase):
-    """This site is a consumer of the m7kni design system v2, not its own
+    """This site is a consumer of the m7kni Orbit design system, not its own
     design. https://design.m7kni.io/docs/adoption.md, "Consuming": a static
     marketing page takes tokens plus CSS and never restates a colour value."""
 
@@ -140,7 +140,7 @@ class TestDesignSystemRules(unittest.TestCase):
     def test_no_filter_is_applied_to_anything(self):
         """A CSS filter on a brand mark is the failure this pins. Inverting an
         m7kni wordmark turns its jade dot pink, and the TrustHeader mark is
-        currentColor, so a filter would take it off the token palette entirely.
+        two colours, so a filter would take it off the token palette entirely.
         Nothing in this design needs one: there is no translucent chrome, so
         not even backdrop-filter is sanctioned any more."""
         body = uncommented("styles/trustheader.css")
@@ -161,35 +161,52 @@ class TestDesignSystemRules(unittest.TestCase):
                     self.assertNotIn(asset, html, f"{asset} is referenced")
 
     def test_the_brand_mark_is_the_official_one_everywhere_it_appears(self):
-        """Copied from https://design.m7kni.io/brand/trustheader/mark.svg and
-        never redrawn. Every lockup draws these four shapes and nothing else;
-        a lockup still carrying the v1 Lucide shield would be off-brand in a
-        way nobody looks for. The badge circle at 56,14 is the family
-        signature every m7kni mark carries."""
+        """Signal on Deep teal uses the same two paths and fills at every size."""
         official = (
-            '<rect x="9" y="27" width="38" height="28" rx="3"/>',
-            '<path d="M9 30l19 14 19-14"/>',
-            '<circle cx="56" cy="14" r="7"/>',
+            '<g fill="#8cebd2"><path d="M5 29 27 46q4 3 8 0l22-17q6 1 9 0v23q0 11-11 11H16Q5 63 5 52ZM8 24q3-5 10-5h24q1 3 4 6l-15 12Z"/></g>'
+            '<g fill="#ffbf47" color="#ffbf47"><path fill-rule="evenodd" d="M69 14a12 12 0 1 1-24 0 12 12 0 1 1 24 0Zm-7 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/></g>'
         )
         for page in manifest():
-            html = read(page["output"])
-            for shape in official:
-                with self.subTest(page=page["url"], shape=shape):
-                    self.assertIn(shape, html)
+            with self.subTest(page=page["url"]):
+                html = markup(page["output"])
+                # The error page also uses the mark as its illustration.
+                error_page = page["output"] == "404.html"
+                self.assertEqual(html.count(official), 3 if error_page else 2)
+                if error_page:
+                    illustration = html.split('class="th-signal"', 1)[1].split("</div>", 1)[0]
+                    self.assertIn(official, illustration)
+                for area in ("header", "footer"):
+                    section = html.split(f"<{area} ", 1)[1].split(f"</{area}>", 1)[0]
+                    self.assertIn(official, section)
+                    self.assertIn('class="th-lockup__name">TrustHeader</span>', section)
         for asset in ("favicon.svg", "og-trustheader.svg"):
-            source = read(f"assets/{asset}")
-            for shape in official:
-                with self.subTest(asset=asset, shape=shape):
-                    self.assertIn(shape, source)
+            with self.subTest(asset=asset):
+                source = read(f"assets/{asset}")
+                self.assertEqual(source.count(official), 1)
+                self.assertIn('fill="#003f40"', source)
+        self.assertIn("Space Grotesk", read("assets/og-trustheader.svg"))
+        self.assertTrue((SITE / "assets/Phosphor-LICENCE.txt").is_file())
 
     def test_verdicts_are_shape_and_word_rather_than_colour_alone(self):
-        """FOUNDATIONS.md: semantics are shape plus word, never colour alone.
-        A reader who cannot separate the three status colours still has to be
-        able to read the table, and so does a greyscale render."""
-        html = read("index.html")
-        for marker in ("■ PASS", "◆ WARN", "● FAIL", "□ SKIPPED"):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, html)
+        """A reader who cannot separate the colours still has a symbol and a verdict."""
+        html = markup("index.html")
+        verdicts = re.findall(
+            r'<span class="th-find__verdict th-find__verdict--([a-z]+)">'
+            r'<svg data-icon="([A-Za-z]+)"[^>]*aria-hidden="true"[^>]*>'
+            r"(<path .*?)</svg><span>([A-Z]+)</span></span>",
+            html,
+        )
+        expected = [
+            ("ok", "CheckCircle", "PASS"),
+            ("ok", "CheckCircle", "PASS"),
+            ("warn", "Warning", "WARN"),
+            ("fail", "WarningOctagon", "FAIL"),
+            ("skipped", "MinusCircle", "SKIPPED"),
+        ]
+        self.assertEqual([(tone, icon, text) for tone, icon, _, text in verdicts], expected)
+        self.assertEqual(len({shape for _, _, shape, _ in verdicts}), 4)
+        for _, _, shape, _ in verdicts:
+            self.assertIn('opacity="0.34"', shape)
 
     def test_a_skipped_check_is_treated_as_neither_pass_nor_fail(self):
         """The product's central claim, drawn rather than asserted: the skipped
@@ -237,21 +254,18 @@ class TestDesignSystemRules(unittest.TestCase):
             for host in ("fonts.googleapis.com", "fonts.gstatic.com", "design.m7kni.io"):
                 with self.subTest(page=page["url"], host=host):
                     self.assertNotIn(host, html, f"{page['url']} fetches type from {host}")
-        for face in (
-            "hanken-grotesk-latin.woff2",
-            "hanken-grotesk-latin-ext.woff2",
-            "jetbrains-mono-latin.woff2",
-            "jetbrains-mono-latin-ext.woff2",
-        ):
-            with self.subTest(face=face):
-                self.assertIn(face, read("styles/fonts.css"))
-                self.assertTrue(
-                    (SITE / "fonts" / face).is_file(),
-                    f"fonts.css names {face} and the build does not produce it",
-                )
-        for gone in ("Geist-Variable.woff2", "JetBrainsMono-Variable.woff2"):
-            with self.subTest(gone=gone):
-                self.assertFalse((SITE / "fonts" / gone).exists())
+        faces = {f"space-grotesk-{subset}.woff2" for subset in ("latin", "latin-ext", "vietnamese")}
+        css = read("styles/fonts.css")
+        self.assertEqual({font.name for font in (SITE / "fonts").glob("*.woff2")}, faces)
+        self.assertEqual(set(re.findall(r"url\(/fonts/([^)]+)\)", css)), faces)
+        self.assertEqual(css.count('font-family: "Space Grotesk";'), len(faces))
+        self.assertTrue((SITE / "fonts/space-grotesk-LICENCE.txt").is_file())
+        for page in manifest():
+            self.assertIn(
+                'rel="preload" href="/fonts/space-grotesk-latin.woff2"', markup(page["output"])
+            )
+        for face in faces:
+            self.assertTrue((SITE / "fonts" / face).read_bytes().startswith(b"wOF2"))
 
 
 class TestTheme(unittest.TestCase):
@@ -263,6 +277,22 @@ class TestTheme(unittest.TestCase):
         self.assertIn(":root {", tokens)
         self.assertIn('[data-theme="dark"] {', tokens)
         self.assertIn("--color-bg-accent:", tokens)
+
+    def test_the_theme_colours_follow_the_navigation_and_canvas(self):
+        tokens = read("styles/tokens.css")
+        self.assertIn("--color-bg-action: #ffbf47;", tokens)
+        self.assertIn("--color-bg-canvas: #ffffff;", tokens)
+        self.assertIn("--color-bg-canvas: #07191c;", tokens)
+        colours = re.findall(r"--color-bg-nav: (#[a-f0-9]+);", tokens)
+        self.assertEqual(colours, ["#003f40", "#002e32"])
+        for page in manifest():
+            self.assertEqual(
+                re.findall(r'<meta name="theme-color" content="([^"]+)"', markup(page["output"])),
+                colours,
+            )
+        app = json.loads(read("site.webmanifest"))
+        self.assertEqual(app["theme_color"], colours[0])
+        self.assertEqual(app["background_color"], "#ffffff")
 
     def test_dark_is_reachable_without_restating_a_single_token(self):
         """tokens.css keys dark off [data-theme="dark"] for apps that ship a
@@ -322,6 +352,7 @@ class TestTheme(unittest.TestCase):
         nor an animation, so a blanket duration override misses it."""
         body = uncommented("styles/trustheader.css")
         durations = set(re.findall(r"transition:[^;]*?(--duration-[\w-]+)", body))
+        self.assertIn("var(--ease-glide)", body)
         self.assertTrue(durations, "no transition uses a duration token")
         self.assertLessEqual(durations, {"--duration-fast", "--duration-base", "--duration-slow"})
         # 0ms is the reduced-motion collapse, which is the required behaviour

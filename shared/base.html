@@ -14,11 +14,9 @@
      is therefore honest - form controls and scrollbars follow the same
      preference the page does. -->
 <meta name="color-scheme" content="light dark">
-<!-- --color-bg-surface in each theme, converted from OKLCH to sRGB because a
-     meta tag cannot read a custom property. Re-derive from styles/tokens.css
-     if the token moves; never drift a value here. -->
-<meta name="theme-color" content="#f6fafb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161d20" media="(prefers-color-scheme: dark)">
+<!-- The browser chrome matches the navigation surface in each theme. -->
+<meta name="theme-color" content="#003f40" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#002e32" media="(prefers-color-scheme: dark)">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site_name }}">
@@ -45,16 +43,8 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 
-<!-- Hanken Grotesk is the UI face and JetBrains Mono the machine-text face.
-     Only the Hanken latin subset is preloaded: it sets the headline and every
-     line of prose, so it is what first paint needs. The mono carries labels,
-     the findings table and the footer, and preloading a face that is not
-     needed for first paint delays the one that is. The latin-ext subsets are
-     fetched only if a glyph in their unicode-range appears.
-
-     crossorigin is required even same-origin: font fetches are CORS-mode, and
-     without it the preload is discarded and the file fetched a second time. -->
-<link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Preload the local Latin face using the same CORS mode as the stylesheet. -->
+<link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <!-- Order is load-bearing. tokens.css declares the light palette on :root,
      tokens-auto-dark.css re-points it under prefers-color-scheme and must come
