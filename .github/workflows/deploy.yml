@@ -6,7 +6,8 @@ name: Deploy site
 # There is no separate ci.yml. This repo has one deployable and pushes go
 # straight to main, so a second workflow would run the same gate in parallel
 # with this one and could pass while this one is still deciding whether to
-# deploy. Pull requests get the gate without the deploy, below.
+# deploy. One job runs the gate and a second, main-only job publishes, so only
+# publication can request an OIDC token.
 
 on:
   push:
@@ -25,13 +26,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  check:
     # The runner image has no Node, so it is set up explicitly below.
     runs-on: runner-x64
     timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write # exchanged for an OpenBao token; required by bao-secret
 
     steps:
       - name: Checkout
@@ -69,6 +69,48 @@ jobs:
       - name: Check the site and Worker configuration
         run: just check
 
+  # The only job that may request an OIDC token. The ref check is not redundant
+  # with the event check: workflow_dispatch can be aimed at any branch or tag,
+  # and without it a run from an arbitrary ref would fetch the production
+  # credential and deploy it. It restores no package cache.
+  deploy:
+    needs: [check]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: runner-x64
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # exchanged for an OpenBao token; required by bao-secret
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+
+      - name: Set up just
+        uses: rknightion/.github/.github/actions/setup-just@463f1ee55cb1cdbcdf7886999a6187634ded6312 # v1.53.0
+
+      - name: Set up uv
+        uses: rknightion/.github/.github/actions/setup-uv@463f1ee55cb1cdbcdf7886999a6187634ded6312 # v1.53.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - name: Install the Worker toolchain
+        run: npm ci
+
+      - name: Build the site
+        run: just build
+
       # Custody of the deploy credential lives in OpenBao, not in GitHub. The
       # role pins this repository, this ref and a self-hosted runner, and the
       # policy grants exactly one KV path — see
@@ -77,14 +119,10 @@ jobs:
       # Exports CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as masked
       # environment variables named after the KV keys.
       #
-      # Placed after the build and its gate so a broker outage does not burn
-      # those first; a failure here is infrastructure, not the commit.
-      # The ref check is not redundant with the event check: workflow_dispatch
-      # can be aimed at any branch or tag, and without it a run from an
-      # arbitrary ref would fetch the production credential and deploy it.
+      # Placed after the build so a broker outage does not burn it first; a
+      # failure here is infrastructure, not the commit.
       - name: Read the deploy credential from OpenBao
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: rknightion/.github/.github/actions/bao-secret@06d6727487515cd6628e01696af6f886f1421e04
+        uses: rknightion/.github/.github/actions/bao-secret@463f1ee55cb1cdbcdf7886999a6187634ded6312 # v1.53.0
         with:
           role: trustheader-website
           path: deploy/website
@@ -93,27 +131,32 @@ jobs:
       # Deploys config and the built site. There is no Worker script and there
       # are no secrets to preserve.
       - name: Deploy to Cloudflare Workers
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
 
-  # The one check a ruleset requires. On a pull request the deploy job runs the
-  # build and its gate and skips the credential and deploy steps, so this
-  # reports the gate. It runs even when deploy fails or is cancelled, so a
-  # required check always reports.
+  # The one check a ruleset requires. On a pull request, and on a dispatch from
+  # another ref, the deploy job is skipped and this reports the gate alone. It
+  # runs even when a job fails or is cancelled, so a required check always reports.
   ci-success:
     name: ci-success
     runs-on: runner-x64-small
     if: ${{ always() }}
-    needs: [deploy]
+    needs: [check, deploy]
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require the build and its gate to succeed
+      - name: Require the gate, and on main the deploy, to succeed
         env:
+          CHECK_RESULT: ${{ needs.check.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
+          PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         run: |
-          echo "deploy: ${DEPLOY_RESULT}"
-          test "$DEPLOY_RESULT" = success
+          echo "check: ${CHECK_RESULT} deploy: ${DEPLOY_RESULT} publish: ${PUBLISH}"
+          test "$CHECK_RESULT" = success
+          if [ "$PUBLISH" = true ]; then
+            test "$DEPLOY_RESULT" = success
+          else
+            test "$DEPLOY_RESULT" = skipped
+          fi
