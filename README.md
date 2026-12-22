@@ -1,7 +1,8 @@
 # trustheader.app - TrustHeader marketing website
 
 [![trustheader.app](https://img.shields.io/badge/site-trustheader.app-003f40?style=flat-square)](https://trustheader.app)
-[![Deploy site](https://github.com/m7kni/trustheader-website/actions/workflows/deploy.yml/badge.svg)](https://github.com/m7kni/trustheader-website/actions/workflows/deploy.yml)
+[![Deploy site](https://github.com/trustheader/website/actions/workflows/deploy.yml/badge.svg)](https://github.com/trustheader/website/actions/workflows/deploy.yml)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-003f40?style=flat-square)](LICENSE)
 [![Cloudflare Workers](https://img.shields.io/badge/hosting-Cloudflare%20Workers-003f40?style=flat-square)](https://developers.cloudflare.com/workers/static-assets/)
 [![Python 3.15](https://img.shields.io/badge/generator-Python%203.15%20stdlib-003f40?style=flat-square)](pyproject.toml)
 
@@ -12,8 +13,8 @@ detail, enriches observed sending sources, runs 21 authentication and hygiene ch
 SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS-RPT, DANE and BIMI, and exposes report data through an
 authenticated API.
 
-The product itself is built in `m7kni/dmarc-reporties`, which keeps that repository name on
-purpose. It is under active development and not generally available, so this site has one job: say
+The product itself is built in
+[`trustheader/trustheader`](https://github.com/trustheader/trustheader). It is under active development and not generally available, so this site has one job: say
 accurately what the platform does, including its two core guarantees - reports are observations
 from participating reporters, and a skipped check is never a pass. There is no signup, no trial
 and no pricing.
@@ -76,12 +77,10 @@ the build on a literal. Light is the default and dark follows the OS; both are A
 
 ## Deploying
 
-Push to `main`. `.github/workflows/deploy.yml` builds the site, runs the gate, reads the Cloudflare
-deploy credential from OpenBao (no secret is stored in this repo), then deploys the Worker and its
-assets. Pull requests run the gate without deploying.
-
-The zone, the Worker, both custom domains, the `www` redirect and the OpenBao role are provisioned
-and live. `AGENTS.md` records the identifiers.
+Merging to `main` deploys. `.github/workflows/deploy.yml` runs the gate, then a second job builds the
+site, mints the Cloudflare deploy credential for that run from the maintainer's credential broker and
+deploys the Worker and its assets. The Cloudflare credential is not stored in this repository. Pull
+requests run the gate without deploying and get no secret.
 
 ## Design and references
 
@@ -89,7 +88,22 @@ The "TrustHeader Marketing Site" artboards define the copy. Orbit defines the vi
 
 - [AGENTS.md](AGENTS.md) - read before changing anything here; records the decisions, approved
   deviations, deliberate omissions and traps.
-- [reference/design.md](reference/design.md) - source of the tokens, self-hosted fonts, icons,
+- [reference/design.md](reference/design.md) - source of the tokens, self-hosted font, icons,
   mark and layout constraints.
-- [reference/discovery-surface.md](reference/discovery-surface.md) - fleet conventions for
+- [reference/discovery-surface.md](reference/discovery-surface.md) - conventions for
   `robots.txt`, `llms.txt`, `sitemap.xml`, JSON-LD, icons, OG cards and `security.txt`.
+
+## Contributing, security and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+The code and text are licensed under the
+[GNU Affero General Public License, version 3](LICENSE).
+
+**The TrustHeader name and logo are not licensed as trademarks.** The licence covers copyright in the
+files. It gives no right to use the TrustHeader or M7KNI names, the TrustHeader mark or the social
+card to brand another product or site, or to suggest endorsement. Replace them if you publish a
+modified copy.
+
+The font files under `static/fonts/` and the Phosphor icons keep their own licences, which sit
+beside them.
