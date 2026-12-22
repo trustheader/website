@@ -85,13 +85,13 @@ def sitemap(pages: list[dict], site_url: str) -> str:
 
 # https://contentsignals.org/ - a robots.txt extension declaring what a crawler
 # may do with what it fetches, as distinct from whether it may fetch at all.
-# Permissive fleet-wide, matching the sibling sites.
+# Permissive, matching the other M7KNI sites.
 CONTENT_SIGNAL = "Content-Signal: search=yes, ai-input=yes, ai-train=yes"
 
 # Named explicitly as well as covered by the wildcard. Per RFC 9309 a crawler
 # that has its own group reads ONLY that group - the wildcard's Allow and its
 # Content-Signal never reach it - so every directive has to be repeated rather
-# than inherited. Keep in step with the sibling sites' lists.
+# than inherited. Keep in step with the other M7KNI sites.
 AI_CRAWLERS = (
     "GPTBot",
     "ChatGPT-User",
@@ -211,8 +211,8 @@ def llms_txt(pages: list[dict], site_url: str) -> str:
         "",
         (
             "TrustHeader is under active development and is not generally"
-            " available. Its repository is private. The site linked below is a"
-            " marketing page; there is no signup, no trial and no pricing."
+            " available. The site linked below is a marketing page; there is no"
+            " signup, no trial and no pricing."
         ),
         "",
         (

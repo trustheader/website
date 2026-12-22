@@ -368,15 +368,14 @@ class TestTheme(unittest.TestCase):
 
 
 class TestDiscoverySurface(unittest.TestCase):
-    """The SEO and agent-discovery surface the whole fleet shares.
+    """The SEO and agent-discovery surface shared with the other M7KNI sites.
 
-    The sibling sites were compared live on
-    2026-08-20; these are the parts that must not silently diverge.
+    These are the parts that must not silently diverge.
     """
 
     def test_the_icon_set_has_a_raster_fallback(self):
         """Every current browser takes the SVG, but feed readers, unfurlers and
-        some crawlers only look for a PNG. The sibling sites ship both."""
+        some crawlers only look for a PNG."""
         html = read("index.html")
         self.assertIn('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">', html)
         self.assertIn('href="/assets/favicon-32.png" sizes="32x32" type="image/png"', html)
@@ -410,10 +409,10 @@ class TestDiscoverySurface(unittest.TestCase):
                 self.assertEqual(len(nodes), 1)
                 self.assertEqual(nodes[0]["publisher"], {"@id": org_id})
 
-    def test_the_ai_crawler_list_matches_the_fleet(self):
-        """Verified identical to the sibling sites' served
-        robots.txt on 2026-08-20. A crawler with its own group reads ONLY that
-        group, so dropping one silently removes its Content-Signal too."""
+    def test_every_named_ai_crawler_has_its_own_complete_group(self):
+        """The list is shared with the other M7KNI sites. A crawler with its own
+        group reads ONLY that group, so dropping one silently removes its
+        Content-Signal too."""
         groups: list[tuple[str, list[str]]] = []
         for line in read("robots.txt").splitlines():
             line = line.strip()
@@ -465,13 +464,20 @@ class TestSecurityHeaders(unittest.TestCase):
                         f"unexpected script tag: {tag}",
                     )
 
-    def test_no_tracker_ships(self):
+    def test_every_script_source_is_same_origin(self):
+        """No page may load a script from another host, a removed analytics
+        collector included. A protocol-relative URL is another host too."""
         for page in manifest():
-            html_out = read(page["output"]).lower()
+            sources = re.findall(
+                r"""<script\b[^>]*\bsrc\s*=\s*["']?([^"'\s>]+)""",
+                read(page["output"]),
+                re.IGNORECASE,
+            )
             with self.subTest(page=page["url"]):
-                self.assertNotIn("analytics.example.invalid", html_out)
-                self.assertNotIn("tracker", html_out)
-                self.assertNotIn("pb_live_", html_out)
+                self.assertTrue(sources, "the analytics loader is missing")
+                for source in sources:
+                    self.assertRegex(source, r"^/(?!/)")
+                self.assertNotIn("data-site=", read(page["output"]))
 
     def test_csp_is_present_and_closed(self):
         headers = read("_headers")
@@ -504,7 +510,6 @@ class TestSecurityHeaders(unittest.TestCase):
         # inline handler attributes alike.
         self.assertIn("script-src-attr 'none';", headers)
         self.assertIn("connect-src 'self'\n", headers)
-        self.assertNotIn("analytics.example.invalid", headers)
         self.assertNotIn("unsafe-eval", headers)
         self.assertNotIn("unsafe-hashes", headers)
         self.assertNotIn("*", headers.split("Content-Security-Policy:")[1].split("\n")[0])
