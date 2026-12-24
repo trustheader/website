@@ -20,8 +20,8 @@
 source      = "index.html"
 output      = "index.html"
 url         = "/"
-title       = "TrustHeader - DMARC, TLS and email-authentication reporting"
-description = "TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it. Findings show their derivation and exclude checks that could not run."
+title       = "TrustHeader - open-source, self-hosted DMARC and TLS reporting"
+description = "A free, open-source, self-hosted alternative to dmarcian, EasyDMARC and PowerDMARC. DMARC and SMTP TLS reports, sender visibility and email DNS checks on your own Cloudflare account."
 index       = true
 chrome      = true
 jsonld      = ["organization", "softwareapplication", "website"]

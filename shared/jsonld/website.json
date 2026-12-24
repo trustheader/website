@@ -3,7 +3,7 @@
   "@type": "WebSite",
   "name": "TrustHeader",
   "url": "https://trustheader.app/",
-  "description": "TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it.",
+  "description": "A free, open-source, self-hosted alternative to dmarcian, EasyDMARC and PowerDMARC. DMARC and SMTP TLS reports, sender visibility and email DNS checks on your own Cloudflare account.",
   "inLanguage": "en-GB",
   "publisher": {
     "@id": "https://m7kni.com/#organization"

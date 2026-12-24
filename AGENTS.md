@@ -8,9 +8,9 @@ as an assets-only Cloudflare Worker. The product is
 This repository is public. Keep credentials, account and zone identifiers, private host names and
 personal data out of code, commits, issues and pull requests.
 
-TrustHeader is **not generally available and nothing on this site may imply otherwise**. There is no
-signup, no trial, no pricing and no "request access" control. The page carries no Documentation,
-Source or Contact link yet; adding one is the maintainer's decision.
+TrustHeader is **launched as free, self-hosted open source** (AGPL-3.0). There is no hosted service, so
+the site carries no sign-up, trial, pricing or "request access" control. It links to the source and to
+<https://docs.trustheader.app>. A contact link is the maintainer's decision.
 
 ## Build and verify
 
@@ -35,7 +35,8 @@ Use Conventional Commit titles. Merging to `main` deploys.
 
 ## Design
 
-The approved artboards define the copy. Keep the claims and links intact. Before visual work, read
+The copy began from approved artboards and was rewritten for the public launch. Keep claims true to the
+product and links intact. Before visual work, read
 the Orbit foundations at <https://design.m7kni.io>. Use the dark-surface TrustHeader mark on Deep teal
 in both themes. The headline, labels and findings all use self-hosted Space Grotesk.
 
@@ -84,16 +85,20 @@ instead; do not "simplify" it back.
 
 ## Deliberate omissions
 
-- **Zaraz runs without a cookie bar or privacy notice for now.** Both are deferred while the site is
-  pre-release.
+- **Zaraz runs without a cookie bar or privacy notice for now.** Both were deferred before launch and
+  are still open.
 - **No theme toggle.** Dark follows the OS through `styles/tokens-auto-dark.css`. A toggle needs a
   script and somewhere to store the choice.
 - **No `.well-known/security.txt` in the repository.** The zone serves it; see the reference below.
 
 ## Style
 
-Plain, factual, terse. No superlatives and no capability claims the platform cannot support. Never
-compare TrustHeader with another product.
+Plain, factual, terse. No superlatives and no capability claims the platform cannot support.
+
+The maintainer approved naming dmarcian, EasyDMARC and PowerDMARC on this site as services TrustHeader
+is an alternative to. Claim parity for the core job only, keep the list of what a self-hoster takes on
+beside it, keep the trademark line, and check any new claim about another product against its own site.
+This applies to this website only: the product repository keeps its own rule.
 
 Two claims the product deliberately does **not** make, which a well-meaning copy edit re-adds and
 `llms.txt` pins explicitly:

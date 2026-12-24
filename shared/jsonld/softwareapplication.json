@@ -5,7 +5,7 @@
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Web",
   "url": "https://trustheader.app/",
-  "description": "An email-security reporting and posture platform for DMARC aggregate reports, DMARC failure reports and SMTP TLS reports. It keeps the original payload, parses and normalises report detail, enriches observed sending sources, and exposes report data through an authenticated API.",
+  "description": "A free, open-source, self-hosted alternative to dmarcian, EasyDMARC and PowerDMARC. DMARC and SMTP TLS reports, sender visibility and email DNS checks on your own Cloudflare account.",
   "featureList": [
     "DMARC aggregate and failure report ingest over email (RFC 9989, RFC 9990, RFC 9991)",
     "SMTP TLS report ingest over email and HTTPS",
@@ -17,6 +17,12 @@
     "Inbound mail header analysis, authenticated console, REST API and read-only MCP endpoint"
   ],
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "isAccessibleForFree": true,
+  "downloadUrl": "https://github.com/trustheader/trustheader",
+  "softwareHelp": "https://docs.trustheader.app/",
+  "sameAs": [
+    "https://github.com/trustheader/trustheader"
+  ],
   "publisher": {
     "@id": "https://m7kni.com/#organization"
   }
