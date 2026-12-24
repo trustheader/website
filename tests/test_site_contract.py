@@ -71,7 +71,23 @@ class TestEveryPage(unittest.TestCase):
                     self.assertIn("alt=", tag)
 
 
+class TestDeployCheckout(unittest.TestCase):
+    def test_every_checkout_has_the_history_the_sitemap_dates_need(self):
+        """A depth-one checkout dates every page with the latest commit."""
+        workflow = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        checkouts = workflow.count("uses: actions/checkout@")
+        self.assertGreater(checkouts, 0)
+        self.assertEqual(workflow.count("fetch-depth: 0"), checkouts)
+
+
 class TestNoDeadLinks(unittest.TestCase):
+    def test_every_page_links_the_source_and_the_docs(self):
+        for page in manifest():
+            with self.subTest(page=page["url"]):
+                html = read(page["output"])
+                self.assertIn('href="https://github.com/trustheader/trustheader"', html)
+                self.assertIn('href="https://docs.trustheader.app/"', html)
+
     def test_no_placeholder_hrefs(self):
         """The design was drawn with href="#" on the buttons and the footer
         links. Those surfaces are removed, not stubbed - a `#` link left behind
@@ -191,7 +207,7 @@ class TestDesignSystemRules(unittest.TestCase):
         """A reader who cannot separate the colours still has a symbol and a verdict."""
         html = markup("index.html")
         verdicts = re.findall(
-            r'<span class="th-find__verdict th-find__verdict--([a-z]+)">'
+            r'<span class="th-find__verdict th-find__verdict--([a-z]+)" role="cell">'
             r'<svg data-icon="([A-Za-z]+)"[^>]*aria-hidden="true"[^>]*>'
             r"(<path .*?)</svg><span>([A-Z]+)</span></span>",
             html,
@@ -536,10 +552,10 @@ class TestGeneratedSurface(unittest.TestCase):
                     self.assertNotIn(f"]({url})", llms)
 
     def test_llms_txt_keeps_the_two_claims_the_product_does_not_make(self):
-        """A model summarising this file is the most likely thing to turn "in
-        development" into "available", or a skipped check into a pass."""
+        """A model summarising this file is the most likely thing to turn
+        self-hosted into a hosted service, or a skipped check into a pass."""
         llms = read("llms.txt")
-        self.assertIn("not generally available", llms)
+        self.assertIn("There is no hosted service", llms)
         self.assertIn("never counted as a pass", llms)
 
     def test_the_og_png_ships_and_is_the_declared_size(self):

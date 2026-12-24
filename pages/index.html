@@ -1,9 +1,10 @@
-<!-- The assessment uses illustrative data. The public site has no sign-up flow. -->
+<!-- The assessment uses illustrative data. There is no hosted service and no sign-up. -->
 
 <div class="th-shell th-introduction">
 <section class="th-hero">
-  <h1 class="th-hero__title">Ingest, assess, <span>report</span></h1>
-  <p class="th-hero__lead">TrustHeader ingests DMARC aggregate and failure reports and SMTP TLS reports, archives the original payload, and runs authentication and hygiene checks against it.</p>
+  <p class="th-label th-eyebrow">Open source. Self-hosted. Free to use.</p>
+  <h1 class="th-hero__title">Your DMARC reports, <span>your account</span></h1>
+  <p class="th-hero__lead">TrustHeader is a free, self-hosted alternative to dmarcian, EasyDMARC and PowerDMARC. It collects DMARC and SMTP TLS reports, shows who is sending as your domain and checks your email DNS, all on your own Cloudflare account.</p>
 
   <!-- The honesty guarantee. It is the argument the product is built on, so it
        sits above the fold and above the feature copy, not in a footnote. -->
@@ -13,7 +14,8 @@
   </div>
 
   <div class="th-hero__actions">
-    <a class="th-btn" href="#surfaces">How it works<svg data-icon="ArrowDown" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"></path></svg></a>
+    <a class="th-btn" href="https://github.com/trustheader/trustheader">Get it on GitHub</a>
+    <a class="th-btn th-btn--secondary" href="https://docs.trustheader.app/">Read the docs</a>
   </div>
 </section>
 
@@ -26,7 +28,7 @@
         <!-- The separator between subject and timestamp is drawn by CSS, not
              written here: the narrow layout puts the timestamp on its own line,
              where a leading middot is a bullet pointing at nothing. -->
-        <p class="th-panel__subject">example.com<span class="th-panel__when">2026-12-12 12:00Z</span></p>
+        <p class="th-panel__subject">example.com <span class="th-panel__when">2026-12-12 12:00Z</span></p>
       </div>
       <div class="th-stats">
         <div class="th-stat">
@@ -59,44 +61,47 @@
          one word that still does. Two spans rather than one reworded span:
          "Check" and "Findings" are different claims and neither is right at
          both widths. -->
-    <div class="th-find th-find--head">
-      <span class="th-find__domain">Domain</span>
-      <span class="th-find__check">Check</span>
-      <span class="th-find__verdict">Verdict</span>
-      <span class="th-find__note">Derivation</span>
-      <span class="th-find__stacked-label">Findings</span>
+    <div role="table" aria-label="Findings">
+    <div class="th-find th-find--head" role="row">
+      <span class="th-find__domain" role="columnheader">Domain</span>
+      <span class="th-find__check" role="columnheader">Check</span>
+      <span class="th-find__verdict" role="columnheader">Verdict</span>
+      <span class="th-find__note" role="columnheader">Derivation</span>
+      <span class="th-find__stacked-label" aria-hidden="true">Findings</span>
     </div>
 
     <!-- A visible verdict and a distinct Phosphor symbol survive greyscale. -->
-    <div class="th-find">
-      <span class="th-find__domain">example.com</span>
-      <span class="th-find__check">DKIM signature</span>
-      <span class="th-find__verdict th-find__verdict--ok"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
-      <span class="th-find__note"></span>
+    <div class="th-find" role="row">
+      <span class="th-find__domain" role="cell">example.com</span>
+      <span class="th-find__check" role="cell">DKIM signature</span>
+      <span class="th-find__verdict th-find__verdict--ok" role="cell"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
+      <span class="th-find__note" role="cell"></span>
     </div>
-    <div class="th-find">
-      <span class="th-find__domain">example.com</span>
-      <span class="th-find__check">MTA-STS policy</span>
-      <span class="th-find__verdict th-find__verdict--ok"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
-      <span class="th-find__note"></span>
+    <div class="th-find" role="row">
+      <span class="th-find__domain" role="cell">example.com</span>
+      <span class="th-find__check" role="cell">MTA-STS policy</span>
+      <span class="th-find__verdict th-find__verdict--ok" role="cell"><svg data-icon="CheckCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>PASS</span></span>
+      <span class="th-find__note" role="cell"></span>
     </div>
-    <div class="th-find">
-      <span class="th-find__domain">mail.example.com</span>
-      <span class="th-find__check">DMARC policy</span>
-      <span class="th-find__verdict th-find__verdict--warn"><svg data-icon="Warning" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.34"></path><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"></path></svg><span>WARN</span></span>
-      <span class="th-find__note"><span class="th-mono">p=none</span> inherited from org domain</span>
+    <div class="th-find" role="row">
+      <span class="th-find__domain" role="cell">mail.example.com</span>
+      <span class="th-find__check" role="cell">DMARC policy</span>
+      <span class="th-find__verdict th-find__verdict--warn" role="cell"><svg data-icon="Warning" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.34"></path><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"></path></svg><span>WARN</span></span>
+      <span class="th-find__note" role="cell"><span class="th-mono">p=none</span> inherited from org domain</span>
     </div>
-    <div class="th-find">
-      <span class="th-find__domain">example.com</span>
-      <span class="th-find__check">DANE</span>
-      <span class="th-find__verdict th-find__verdict--fail"><svg data-icon="WarningOctagon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,91.55v72.9a8,8,0,0,1-2.34,5.66l-51.55,51.55a8,8,0,0,1-5.66,2.34H91.55a8,8,0,0,1-5.66-2.34L34.34,170.11A8,8,0,0,1,32,164.45V91.55a8,8,0,0,1,2.34-5.66L85.89,34.34A8,8,0,0,1,91.55,32h72.9a8,8,0,0,1,5.66,2.34l51.55,51.55A8,8,0,0,1,224,91.55Z" opacity="0.34"></path><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"></path></svg><span>FAIL</span></span>
-      <span class="th-find__note">no TLSA record at <span class="th-mono">mx2</span></span>
+    <div class="th-find" role="row">
+      <span class="th-find__domain" role="cell">example.com</span>
+      <span class="th-find__check" role="cell">DANE</span>
+      <span class="th-find__verdict th-find__verdict--fail" role="cell"><svg data-icon="WarningOctagon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,91.55v72.9a8,8,0,0,1-2.34,5.66l-51.55,51.55a8,8,0,0,1-5.66,2.34H91.55a8,8,0,0,1-5.66-2.34L34.34,170.11A8,8,0,0,1,32,164.45V91.55a8,8,0,0,1,2.34-5.66L85.89,34.34A8,8,0,0,1,91.55,32h72.9a8,8,0,0,1,5.66,2.34l51.55,51.55A8,8,0,0,1,224,91.55Z" opacity="0.34"></path><path d="M120,136V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0ZM232,91.55v72.9a15.86,15.86,0,0,1-4.69,11.31l-51.55,51.55A15.86,15.86,0,0,1,164.45,232H91.55a15.86,15.86,0,0,1-11.31-4.69L28.69,175.76A15.86,15.86,0,0,1,24,164.45V91.55a15.86,15.86,0,0,1,4.69-11.31L80.24,28.69A15.86,15.86,0,0,1,91.55,24h72.9a15.86,15.86,0,0,1,11.31,4.69l51.55,51.55A15.86,15.86,0,0,1,232,91.55Zm-16,0L164.45,40H91.55L40,91.55v72.9L91.55,216h72.9L216,164.45ZM128,160a12,12,0,1,0,12,12A12,12,0,0,0,128,160Z"></path></svg><span>FAIL</span></span>
+      <span class="th-find__note" role="cell">no TLSA record at <span class="th-mono">mx2</span></span>
     </div>
-    <div class="th-find th-find--skipped">
-      <span class="th-find__domain">example.com</span>
-      <span class="th-find__check">BIMI</span>
-      <span class="th-find__verdict th-find__verdict--skipped"><svg data-icon="MinusCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>SKIPPED</span></span>
-      <span class="th-find__note">no VMC published, so the check could not run</span>
+    <div class="th-find th-find--skipped" role="row">
+      <span class="th-find__domain" role="cell">example.com</span>
+      <span class="th-find__check" role="cell">BIMI</span>
+      <span class="th-find__verdict th-find__verdict--skipped" role="cell"><svg data-icon="MinusCircle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.34"></path><path d="M176,128a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm56,0A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>SKIPPED</span></span>
+      <span class="th-find__note" role="cell">no VMC published, so the check could not run</span>
+    </div>
+
     </div>
 
     <div class="th-skipped-note">
@@ -122,10 +127,10 @@
         <h3 class="th-surface__title">Report ingest and archive</h3>
         <p class="th-surface__body">Reports arrive by email or over HTTPS and land in an immutable raw archive before anything is parsed. Failure-sensitive raw messages expire on a bounded window; everything else stays rebuildable.</p>
       </div>
-      <div class="th-facts">
-        <p>DMARC aggregate and failure reports over email</p>
-        <p>SMTP TLS reports over email and HTTPS</p>
-        <p>Duplicate reports suppressed by the database, not guesswork</p>
+      <div class="th-facts" role="list">
+        <p role="listitem">DMARC aggregate and failure reports over email</p>
+        <p role="listitem">SMTP TLS reports over email and HTTPS</p>
+        <p role="listitem">Duplicate reports suppressed by the database, not guesswork</p>
       </div>
     </div>
 
@@ -136,10 +141,10 @@
         <h3 class="th-surface__title">Assessment checks</h3>
         <p class="th-surface__body">Modules cover DMARC, SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS reporting, DANE and BIMI. A skipped check is never counted as a pass.</p>
       </div>
-      <div class="th-facts">
-        <p>Pass, fail, warn, info, skipped and error kept distinct across 21 checks</p>
-        <p>Sending sources enriched with <span class="th-mono">rDNS</span>, <span class="th-mono">FCrDNS</span> and <span class="th-mono">ASN</span>, plus DKIM rotation, blocklist, lookalike and registration monitoring</p>
-        <p>Built-in container SMTP probing, inbound mail analysis, alerting digests and enforcement rollout guidance</p>
+      <div class="th-facts" role="list">
+        <p role="listitem">Pass, fail, warn, info, skipped and error kept distinct across 21 checks</p>
+        <p role="listitem">Sending sources enriched with <span class="th-mono">rDNS</span>, <span class="th-mono">FCrDNS</span> and <span class="th-mono">ASN</span>, plus DKIM rotation, blocklist, lookalike and registration monitoring</p>
+        <p role="listitem">Built-in container SMTP probing, inbound mail analysis, alerting digests and enforcement rollout guidance</p>
       </div>
     </div>
 
@@ -150,45 +155,77 @@
         <h3 class="th-surface__title">Hosted policy and endpoints</h3>
         <p class="th-surface__body">The anonymous surfaces mail infrastructure needs to reach run apart from the dashboard, so nothing public can see tenant report data.</p>
       </div>
-      <div class="th-facts">
-        <p>Hosted MTA-STS policy at <span class="th-mono">/.well-known/mta-sts.txt</span>, plus hosted SPF and BIMI assets</p>
-        <p>TLS reports accepted at <span class="th-mono">POST /v1/tls</span></p>
-        <p>Authenticated console, REST API, compliance exports and read-only MCP endpoint</p>
+      <div class="th-facts" role="list">
+        <p role="listitem">Hosted MTA-STS policy at <span class="th-mono">/.well-known/mta-sts.txt</span>, plus hosted SPF and BIMI assets</p>
+        <p role="listitem">TLS reports accepted at <span class="th-mono">POST /v1/tls</span></p>
+        <p role="listitem">Authenticated console, REST API, compliance exports and read-only MCP endpoint</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="th-shell th-steps">
-  <p class="th-label th-eyebrow">How it works</p>
+<section id="compare" class="th-shell th-steps">
+  <p class="th-label th-eyebrow">Compared with hosted services</p>
+  <h2 class="th-h2">The core job, without the subscription</h2>
+  <p class="th-section-lead">The core of dmarcian, EasyDMARC and PowerDMARC is report collection, sender visibility, alerts and a path to enforcement. TrustHeader covers that core. It does not match every feature of any of them.</p>
+
+  <div class="th-compare">
+    <div>
+      <h3 class="th-step__title">What you get</h3>
+      <ul class="th-list">
+        <li>DMARC aggregate and failure report analysis</li>
+        <li>SMTP TLS reporting and hosted MTA-STS policies</li>
+        <li>Sending sources identified and enriched, with your review decisions</li>
+        <li>DMARC, SPF, DKIM, DNSSEC, MTA-STS, DANE and BIMI checks</li>
+        <li>Enforcement readiness, alerts by email, webhook, Slack or Teams, and scheduled exports</li>
+        <li>Web console, REST API and a read-only MCP endpoint</li>
+        <li>Your data in your own account, and source you can read and change</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="th-step__title">What you take on</h3>
+      <ul class="th-list">
+        <li>You deploy, update and back up the instance</li>
+        <li>A Cloudflare Workers Paid account, about US$5 a month for a small deployment</li>
+        <li>One organisation per deployment, so it is not a multi-customer MSP platform</li>
+        <li>Console sign-in is through Cloudflare Access</li>
+        <li>No vendor support desk or service level agreement</li>
+      </ul>
+    </div>
+  </div>
+  <p class="th-note">dmarcian, EasyDMARC and PowerDMARC are trademarks of their respective owners. TrustHeader is not affiliated with or endorsed by them.</p>
+</section>
+
+<section id="start" class="th-shell th-steps">
+  <p class="th-label th-eyebrow">Get started</p>
   <h2 class="th-h2">Three steps</h2>
-  <p class="th-section-lead">Point your domain at TrustHeader and reports start arriving.</p>
+  <p class="th-section-lead">The <a href="https://docs.trustheader.app/operators/self-hosting/">self-hosting guide</a> covers the prerequisites and every command.</p>
 
   <div class="th-row th-row--first th-step">
     <span class="th-row__index">01</span>
-    <h3 class="th-step__title">Publish reporting records</h3>
-    <p class="th-step__body">Publish the DMARC, MTA-STS and TLS reporting records that point at TrustHeader for each domain you monitor.</p>
+    <h3 class="th-step__title">Deploy to your account</h3>
+    <p class="th-step__body">Clone the repository, run <code>just setup</code> and <code>npx wrangler login</code>, then <code>just bootstrap</code> with your own domains.</p>
   </div>
 
   <div class="th-row th-step">
     <span class="th-row__index">02</span>
-    <h3 class="th-step__title">Triage senders and posture</h3>
-    <p class="th-step__body">Review parsed aggregate, failure and TLS reports alongside 21 scheduled DNS and SMTP checks, alerting and inbound header evidence.</p>
+    <h3 class="th-step__title">Publish reporting records</h3>
+    <p class="th-step__body">Point the DMARC, MTA-STS and TLS reporting records for each domain at your instance.</p>
   </div>
 
   <div class="th-row th-row--last th-step">
     <span class="th-row__index">03</span>
     <h3 class="th-step__title">Enforce with evidence</h3>
-    <p class="th-step__body">Move from monitoring to enforcement using rollout readiness, managed records, compliance evidence packs and the API or MCP server.</p>
+    <p class="th-step__body">Review senders and findings, then move towards <code>p=reject</code> when the readiness evidence supports it.</p>
   </div>
 </section>
 
-<!-- The closing band. It is the honest thing to end on, and without it the page
-     stops dead on the steps sequence. No button: there is no intake surface to
-     send anyone to. -->
 <section class="th-status">
   <div class="th-shell th-status__inner">
-    <h2 class="th-status__title">TrustHeader is under active development</h2>
-    <p class="th-status__body">The platform is not yet generally available. There is no signup, no trial and no pricing.</p>
+    <div>
+      <h2 class="th-status__title">Run it yourself</h2>
+      <p class="th-status__body">Free software under the AGPL-3.0 licence. No hosted plan, no sign-up, no per-domain fee.</p>
+    </div>
+    <a class="th-btn" href="https://github.com/trustheader/trustheader">Get it on GitHub</a>
   </div>
 </section>

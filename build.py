@@ -201,19 +201,21 @@ def llms_txt(pages: list[dict], site_url: str) -> str:
         f"# {SITE_NAME}",
         "",
         (
-            "> TrustHeader is an email-security reporting and posture platform for"
-            " DMARC aggregate reports, DMARC failure reports and SMTP TLS reports."
-            " It archives the original payload, parses and normalises report"
-            " detail, enriches observed sending sources, and exposes report data"
-            " through an authenticated API. It also serves hosted MTA-STS policy"
-            " files and accepts TLS reports over HTTPS."
+            "> TrustHeader is a free, open-source, self-hosted email-security"
+            " reporting and posture platform for DMARC aggregate reports, DMARC"
+            " failure reports and SMTP TLS reports. It runs on the operator's own"
+            " Cloudflare account and needs a Workers Paid plan."
         ),
         "",
         (
-            "TrustHeader is under active development and is not generally"
-            " available. The site linked below is a marketing page; there is no"
-            " signup, no trial and no pricing."
+            "There is no hosted service and no sign-up. It is an alternative to"
+            " dmarcian, EasyDMARC and PowerDMARC for the core reporting job, not"
+            " a match for every feature, and it serves one organisation per"
+            " deployment."
         ),
+        "",
+        "- Source: https://github.com/trustheader/trustheader",
+        "- Documentation: https://docs.trustheader.app/",
         "",
         (
             "Two things the product deliberately does NOT claim, and which a"

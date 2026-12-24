@@ -14,12 +14,12 @@ SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS-RPT, DANE and BIMI, and exposes repo
 authenticated API.
 
 The product itself is built in
-[`trustheader/trustheader`](https://github.com/trustheader/trustheader). It is under active development and not generally available, so this site has one job: say
+[`trustheader/trustheader`](https://github.com/trustheader/trustheader). It is free, self-hosted open source, and this site has one job: say
 accurately what the platform does, including its two core guarantees - reports are observations
-from participating reporters, and a skipped check is never a pass. There is no signup, no trial
-and no pricing.
+from participating reporters, and a skipped check is never a pass. There is no hosted service,
+sign-up or pricing.
 
-![TrustHeader - Ingest, assess, report. A skipped check is never a pass. Covers DMARC, SPF, DKIM, DNSSEC, MTA-STS, TLS-RPT, DANE and BIMI.](static/assets/og-trustheader.png)
+![TrustHeader - Self-hosted DMARC. A skipped check is never a pass. Covers DMARC, SPF, DKIM, DNSSEC, MTA-STS, TLS-RPT, DANE and BIMI.](static/assets/og-trustheader.png)
 
 ## Quick start
 
@@ -84,7 +84,7 @@ requests run the gate without deploying and get no secret.
 
 ## Design and references
 
-The "TrustHeader Marketing Site" artboards define the copy. Orbit defines the visual language.
+The "TrustHeader Marketing Site" artboards were the starting point for the copy. Orbit defines the visual language.
 
 - [AGENTS.md](AGENTS.md) - read before changing anything here; records the decisions, approved
   deviations, deliberate omissions and traps.
