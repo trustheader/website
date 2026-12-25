@@ -291,6 +291,16 @@ code { font-size: .95em; }
 .th-list li + li { margin-top: var(--space-3); }
 .th-note { margin-top: var(--space-8); font-size: var(--font-size-sm); color: var(--color-fg-muted); }
 
+.th-shot { margin: var(--space-8) 0 0; }
+.th-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-container);
+}
+.th-shot figcaption { margin-top: var(--space-3); font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+
 /* Product surfaces and setup steps. */
 .th-surfaces, .th-steps, .th-status { padding-block: clamp(3rem, 6vw, 6rem); }
 .th-surfaces { background: var(--color-bg-hover); }
