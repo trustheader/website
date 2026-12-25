@@ -104,6 +104,22 @@ class TestNoDeadLinks(unittest.TestCase):
                 self.assertIn(href, targets)
 
 
+class TestConsent(unittest.TestCase):
+    """Analytics is opt-in, so every page needs the bar, a way back to the
+    choice, and the policy that both point at."""
+
+    def test_every_page_can_give_and_withdraw_consent(self):
+        for page in manifest():
+            html = markup(page["output"])
+            with self.subTest(page=page["url"]):
+                self.assertIn('src="/js/consent-bar.js"', html)
+                self.assertIn('href="/styles/consent-bar.css"', html)
+                self.assertIn("data-consent-open", html)
+                self.assertIn('href="/privacy/"', html)
+        self.assertIn('href="/privacy/"', read("js/consent-bar.js"))
+        self.assertIn("runs only if you agree", read("privacy/index.html"))
+
+
 def uncommented(relative: str) -> str:
     """A stylesheet with its comment prose stripped.
 
@@ -131,6 +147,7 @@ class TestDesignSystemRules(unittest.TestCase):
     DESIGNED = (
         "pages/index.html",
         "pages/404.html",
+        "pages/privacy.html",
         "shared/base.html",
         "shared/header.html",
         "shared/footer.html",
@@ -349,7 +366,13 @@ class TestTheme(unittest.TestCase):
             with self.subTest(page=page["url"]):
                 self.assertEqual(
                     order,
-                    ["tokens.css", "tokens-auto-dark.css", "fonts.css", "trustheader.css"],
+                    [
+                        "tokens.css",
+                        "tokens-auto-dark.css",
+                        "fonts.css",
+                        "consent-bar.css",
+                        "trustheader.css",
+                    ],
                 )
 
     def test_the_page_declares_both_schemes(self):
@@ -451,7 +474,7 @@ class TestDiscoverySurface(unittest.TestCase):
 
 
 class TestSecurityHeaders(unittest.TestCase):
-    def test_pages_carry_only_the_two_known_script_shapes(self):
+    def test_pages_carry_only_the_three_known_script_shapes(self):
         """The CSP carries 'unsafe-inline', so it no longer stops a stray
         script from running - this test is what stops one instead. Every
         <script> on a page must be one of exactly two known shapes, and a
@@ -459,14 +482,16 @@ class TestSecurityHeaders(unittest.TestCase):
 
         `type="application/ld+json"` is a data block: "prepare the script
         element" returns before the CSP check ever runs, so it was never
-        governed by script-src in the first place. The other is the
-        analytics loader the CSP exists to admit, Zaraz, same-origin. It is
+        governed by script-src in the first place. The others are the
+        analytics loader the CSP exists to admit, Zaraz, and the cookie bar
+        that controls it, both same-origin. Each is an
         external src, never inline: an
         inline script here would now execute, which is exactly the regression
         worth catching."""
         allowed = (
             'type="application/ld+json"',
             'src="/cdn-cgi/zaraz/i.js"',
+            'src="/js/consent-bar.js"',
         )
         for page in manifest():
             # Comments first: markup inside one never executes, and the head
