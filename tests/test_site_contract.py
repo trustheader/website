@@ -366,7 +366,7 @@ class TestTheme(unittest.TestCase):
             with self.subTest(page=page["url"]):
                 self.assertEqual(
                     order,
-                    ["tokens.css", "tokens-auto-dark.css", "fonts.css", "trustheader.css"],
+                    ["tokens.css", "tokens-auto-dark.css", "fonts.css", "consent-bar.css", "trustheader.css"],
                 )
 
     def test_the_page_declares_both_schemes(self):
