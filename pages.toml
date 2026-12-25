@@ -26,6 +26,15 @@ index       = true
 chrome      = true
 jsonld      = ["organization", "softwareapplication", "website"]
 
+[[page]]
+source      = "privacy.html"
+output      = "privacy/index.html"
+url         = "/privacy/"
+title       = "Privacy policy - TrustHeader"
+description = "What trustheader.app measures, and only with your consent."
+index       = true
+chrome      = true
+
 # Reached only by someone mistyping a URL, so `index = false`: indexing it puts
 # "Not found" into search results for the brand. It keeps the site chrome so
 # whoever lands on it has a way back to the page.

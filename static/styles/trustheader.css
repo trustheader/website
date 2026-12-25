@@ -254,6 +254,34 @@ a { color: var(--color-bg-accent); text-decoration: none; }
   padding: var(--space-3) var(--space-6) var(--space-4);
 }
 
+/* Names the copied cookie bar reads. */
+:root {
+  --color-surface: var(--color-bg-surface);
+  --color-border: var(--color-border-default);
+  --color-border-hover: var(--color-border-strong);
+  --color-ink-light: var(--color-fg-soft);
+  --color-accent: var(--color-bg-accent);
+  --color-accent-subtle: var(--color-bg-hover);
+  --font-sans: var(--font-family-sans);
+}
+
+/* Footer control that reopens the cookie bar, and the privacy page. */
+.th-footer__meta button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.th-prose { max-width: 70ch; padding-block: clamp(3rem, 6vw, 5rem); }
+.th-prose h2 { margin: var(--space-8) 0 var(--space-3); font-size: var(--font-size-2xl); line-height: 1.2; }
+.th-prose p + p, .th-prose ul + p { margin-top: var(--space-4); }
+.th-prose ul { margin-block: var(--space-3) 0; padding-left: var(--space-5); }
+.th-prose li + li { margin-top: var(--space-2); }
+.th-prose a { text-decoration: underline; }
+
 /* Comparison, inline links and commands. */
 .th-section-lead a { text-decoration: underline; }
 code { font-size: .95em; }
@@ -380,8 +408,16 @@ code { font-size: .95em; }
     padding-inline: var(--space-3);
   }
   .th-find { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1); padding: var(--space-4); }
-  .th-find--head { padding-block: var(--space-2); }
-  .th-find--head > span { display: none; }
+  .th-find--head { position: relative; padding-block: var(--space-2); }
+  /* Out of sight, still in the accessibility tree: the table keeps its headers. */
+  .th-find--head > [role="columnheader"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .th-find--head .th-find__stacked-label { display: block; }
   .th-find__verdict { grid-column: 2; grid-row: 1 / span 2; }
   .th-find__domain { font-size: var(--font-size-sm); }

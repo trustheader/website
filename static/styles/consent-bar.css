@@ -1,0 +1,134 @@
+/* Copied from the m7kni hub with its comments removed. Change it there, then copy again. */
+.m7-cookiebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  
+  z-index: 60;
+  font-family: var(--font-sans, var(--md-text-font, "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif));
+  background: var(--color-surface, var(--md-default-bg-color, #ffffff));
+  border-top: 1px solid var(--color-border, var(--md-typeset-table-color, #d9dfe2));
+  box-shadow: 0 -8px 24px -12px rgb(16 24 40 / 0.12);
+  transform: translateY(100%);
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.m7-cookiebar.is-open {
+  transform: translateY(0);
+}
+
+.m7-cookiebar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 61rem;
+  margin: 0 auto;
+  padding: 1rem 1.2rem;
+}
+
+.m7-cookiebar__text {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-ink-light, var(--md-default-fg-color--light, #384146));
+}
+
+.m7-cookiebar__text a {
+  color: var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+  
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.m7-cookiebar__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.m7-cookiebar__btn {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  height: 38px;
+  padding: 0 18px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: var(--radius-control, 3px);
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+
+.m7-cookiebar__btn--accept {
+  background-color: var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+  
+  color: var(--color-surface, var(--md-default-bg-color, #ffffff));
+  border: 1px solid var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+}
+
+.m7-cookiebar__btn--accept:hover {
+  background-color: var(--color-accent-hover, var(--md-accent-fg-color, #175874));
+  border-color: var(--color-accent-hover, var(--md-accent-fg-color, #175874));
+}
+
+.m7-cookiebar__btn--reject {
+  background-color: transparent;
+  color: var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+  border: 1px solid var(--color-border-hover, var(--md-typeset-table-color, #bec5c9));
+}
+
+.m7-cookiebar__btn--reject:hover {
+  background-color: var(--color-accent-subtle, var(--md-code-bg-color, #e4eef4));
+  border-color: var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+}
+
+.m7-cookiebar:focus-visible {
+  outline: 2px solid var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+  outline-offset: -2px;
+}
+
+.m7-cookiebar :focus-visible {
+  outline: 2px solid var(--color-accent, var(--md-primary-fg-color, #1d6a8a));
+  outline-offset: 2px;
+  border-radius: var(--radius-sm, 3px);
+}
+
+@media (max-width: 640px) {
+  .m7-cookiebar__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.875rem;
+  }
+  .m7-cookiebar__actions > .m7-cookiebar__btn {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m7-cookiebar {
+    transition: none;
+  }
+}
+
+.m7-cookiebar-manage {
+  font: inherit;
+  font-size: 0.7rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: 0.6rem;
+  cursor: pointer;
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.m7-cookiebar-manage:hover {
+  opacity: 1;
+}

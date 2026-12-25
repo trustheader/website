@@ -83,10 +83,15 @@ instead; do not "simplify" it back.
 - The deploy job mints its credential for each run against the job's OIDC token. Never add a stored
   Cloudflare token. Pull request jobs get no secret and no `id-token` permission.
 
+## Analytics and consent
+
+GA4 runs through Zaraz and only after a visitor accepts. The zone's Zaraz config binds the tool to the
+`analytics` purpose and hides Zaraz's own dialog; this site supplies the bar.
+`static/js/consent-bar.js` and `static/styles/consent-bar.css` are copies of the m7kni hub's cookie bar
+with the comments removed: change them there, then copy again. `/privacy/` must stay true to the zone and GA4 settings.
+
 ## Deliberate omissions
 
-- **Zaraz runs without a cookie bar or privacy notice for now.** Both were deferred before launch and
-  are still open.
 - **No theme toggle.** Dark follows the OS through `styles/tokens-auto-dark.css`. A toggle needs a
   script and somewhere to store the choice.
 - **No `.well-known/security.txt` in the repository.** The zone serves it; see the reference below.

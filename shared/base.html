@@ -53,6 +53,9 @@
 <link rel="stylesheet" href="/styles/tokens-auto-dark.css">
 <link rel="stylesheet" href="/styles/fonts.css">
 <link rel="stylesheet" href="/styles/trustheader.css">
+<!-- The m7kni hub's cookie bar. trustheader.css maps the names it reads onto
+     Orbit. -->
+<link rel="stylesheet" href="/styles/consent-bar.css">
 {{ head_extra }}
 {{ jsonld }}
 <!-- Zaraz, which runs the zone's Google Analytics 4 tool server-side. Loaded
@@ -62,6 +65,9 @@
      takes a nonce only from an existing script[nonce], which a static-assets
      site has none of. See build.headers(). -->
 <script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>
+<!-- GA4 is bound to the "analytics" purpose in the zone's Zaraz config, so it
+     does not load until a visitor accepts. This script is only the control. -->
+<script src="/js/consent-bar.js" defer></script>
 </head>
 <body>
 <a class="th-skip" href="#main">Skip to content</a>
