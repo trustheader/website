@@ -3,9 +3,9 @@
 ## Deviations from the artboards - decided, do not re-litigate
 
 1. **No signup, trial, pricing or "request access" control.** The artboards draw none either; this
-   is recorded because a well-meaning edit adds one. There is nothing shippable to request and no
-   intake address to publish. The hero's "How it works" anchor is the only control on the site.
-2. **No Documentation / Source / Contact links yet.** Adding one is the maintainer's decision. A `#` link left behind is a control that looks live and does nothing, and
+   is recorded because a well-meaning edit adds one. TrustHeader is
+   free, self-hosted open source with no hosted service, so there is nothing to request.
+2. **The page links to the source and to the docs.** A contact link is the maintainer's decision. A `#` link left behind is a control that looks live and does nothing, and
    `tests/test_site_contract.py` fails on any `href="#"`.
 3. **The parent is credited as live text, not the m7kni wordmark.** The artboards' footer says
    "Made by M7KNI Ltd." and draws no second mark. A contract test pins that no m7kni wordmark asset
