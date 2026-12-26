@@ -8,7 +8,9 @@ pairing between two files that has to stay in step.
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import sys
 import tomllib
 import unittest
@@ -71,6 +73,114 @@ class TestEveryPage(unittest.TestCase):
                     self.assertIn("alt=", tag)
 
 
+def _workflow_job_steps(workflow: str, job_name: str) -> list[dict[str, object]]:
+    """Extract parsed steps (uses, with, run) for a named job in a GitHub Actions workflow."""
+    lines = workflow.splitlines()
+    in_jobs = False
+    in_job = False
+    in_steps = False
+    steps: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    in_with = False
+    in_run_block = False
+
+    def strip_comment(value: str) -> str:
+        return re.sub(r"\s+#.*$", "", value).strip()
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == 0:
+            in_jobs = stripped == "jobs:"
+            in_job = False
+            in_steps = False
+            continue
+        if not in_jobs:
+            continue
+        if indent == 2 and stripped.endswith(":"):
+            in_job = stripped[:-1] == job_name
+            in_steps = False
+            current = None
+            in_with = False
+            in_run_block = False
+            continue
+        if not in_job:
+            continue
+        if indent == 4:
+            in_steps = stripped == "steps:"
+            current = None
+            in_with = False
+            in_run_block = False
+            continue
+        if not in_steps:
+            continue
+        if indent == 6 and stripped.startswith("- "):
+            current = {"uses": "", "with": {}, "run": ""}
+            steps.append(current)
+            in_with = False
+            in_run_block = False
+            entry = stripped[2:].strip()
+            key, _, val = entry.partition(":")
+            if key == "uses":
+                current["uses"] = strip_comment(val)
+            elif key == "run":
+                val = val.strip()
+                if val in ("|", ">", "|-", ">-"):
+                    in_run_block = True
+                else:
+                    current["run"] = val
+            continue
+        if current is None:
+            continue
+        if in_run_block:
+            if indent >= 10:
+                existing = str(current["run"])
+                current["run"] = f"{existing}\n{stripped}" if existing else stripped
+                continue
+            in_run_block = False
+        if indent == 8:
+            in_with = False
+            key, _, val = stripped.partition(":")
+            if key == "uses":
+                current["uses"] = strip_comment(val)
+            elif key == "with":
+                in_with = True
+            elif key == "run":
+                val = val.strip()
+                if val in ("|", ">", "|-", ">-"):
+                    in_run_block = True
+                else:
+                    current["run"] = val
+        elif in_with and indent == 10:
+            key, _, val = stripped.partition(":")
+            with_map = current["with"]
+            assert isinstance(with_map, dict)
+            with_map[key.strip()] = strip_comment(val).strip("'\"")
+    return steps
+
+
+def _justfile_recipe(justfile: str, name: str) -> list[str]:
+    lines = justfile.splitlines()
+    body: list[str] = []
+    in_recipe = False
+    for line in lines:
+        if not in_recipe:
+            if line == f"{name}:" or line.startswith(f"{name}: "):
+                in_recipe = True
+            continue
+        if not line.strip():
+            if body:
+                break
+            continue
+        if line.startswith((" ", "\t")):
+            body.append(line.strip())
+        else:
+            break
+    return body
+
+
 class TestDeployCheckout(unittest.TestCase):
     def test_every_checkout_has_the_history_the_sitemap_dates_need(self):
         """A depth-one checkout dates every page with the latest commit."""
@@ -78,6 +188,89 @@ class TestDeployCheckout(unittest.TestCase):
         checkouts = workflow.count("uses: actions/checkout@")
         self.assertGreater(checkouts, 0)
         self.assertEqual(workflow.count("fetch-depth: 0"), checkouts)
+
+
+class TestDeployRuntime(unittest.TestCase):
+    def test_deploy_job_uses_setup_python_without_uv(self):
+        """build.py is stdlib-only, so the deploy job uses setup-python directly without uv."""
+        workflow = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        deploy_steps = _workflow_job_steps(workflow, "deploy")
+        self.assertTrue(deploy_steps, "deploy job must have steps")
+
+        uses_values = [str(step["uses"]) for step in deploy_steps if step["uses"]]
+        self.assertFalse(
+            any("setup-uv" in uses for uses in uses_values),
+            f"deploy job must not use setup-uv: {uses_values}",
+        )
+
+        setup_python_steps = [
+            step for step in deploy_steps if str(step["uses"]).startswith("actions/setup-python@")
+        ]
+        self.assertEqual(
+            len(setup_python_steps),
+            1,
+            f"deploy job must configure actions/setup-python once: {uses_values}",
+        )
+        python_uses = str(setup_python_steps[0]["uses"])
+        self.assertRegex(
+            python_uses,
+            r"^actions/setup-python@[0-9a-f]{40}$",
+            f"actions/setup-python must be SHA-pinned: {python_uses}",
+        )
+        python_with = setup_python_steps[0]["with"]
+        assert isinstance(python_with, dict)
+        self.assertEqual(python_with.get("python-version-file"), ".python-version")
+        self.assertFalse(
+            python_with.get("cache"),
+            f"deploy job setup-python must not enable a package cache: {python_with}",
+        )
+        self.assertFalse(
+            python_with.get("cache-dependency-path"),
+            f"deploy job setup-python must not set cache-dependency-path: {python_with}",
+        )
+
+        runs = [str(step["run"]) for step in deploy_steps if step["run"]]
+        for cmd in runs:
+            self.assertNotRegex(cmd, r"\buv\b", f"deploy job must not invoke uv: {cmd!r}")
+            self.assertNotRegex(
+                cmd,
+                r"\bjust\s+build(?:\s|$)",
+                f"deploy job must use the plain python3 build recipe: {cmd!r}",
+            )
+        self.assertIn("just build-deploy", runs)
+
+        recipe = _justfile_recipe((ROOT / "justfile").read_text(encoding="utf-8"), "build-deploy")
+        self.assertTrue(recipe, "justfile must define a build-deploy recipe")
+        self.assertIn("python3 build.py", recipe)
+        for line in recipe:
+            self.assertNotRegex(
+                line, r"\buv\b", f"build-deploy recipe must not invoke uv: {line!r}"
+            )
+
+        check_steps = _workflow_job_steps(workflow, "check")
+        self.assertTrue(
+            any("setup-uv" in str(step["uses"]) for step in check_steps),
+            "check job must keep setup-uv for locked dev tooling",
+        )
+        self.assertTrue(
+            any("uv sync --locked" in str(step["run"]) for step in check_steps),
+            "check job must keep uv sync --locked",
+        )
+
+    def test_build_script_runs_with_plain_python_stdlib(self):
+        """build.py must execute cleanly with stdlib-only Python and no virtualenv."""
+        env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", str(ROOT / "build.py")],
+            cwd=ROOT,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("built ", result.stdout)
+        self.assertTrue((SITE / "index.html").is_file())
+        self.assertGreater((SITE / "index.html").stat().st_size, 0)
 
 
 class TestNoDeadLinks(unittest.TestCase):
