@@ -355,6 +355,20 @@ class TestTheme(unittest.TestCase):
         self.assertEqual(declarations(mirrored.group(1)), declarations(block.group(1)))
         self.assertGreater(len(declarations(block.group(1))), 0)
 
+    def test_footer_cookie_button_uses_the_dark_surface_focus_colour(self):
+        rules = re.findall(r"([^{}]+)\{([^{}]*)\}", uncommented("styles/trustheader.css"))
+        self.assertTrue(
+            any(
+                ".th-footer__meta button:focus-visible"
+                in {" ".join(selector.split()) for selector in selectors.split(",")}
+                and re.search(
+                    r"(?:^|;)\s*outline-color:\s*var\(--color-bg-nav-selected\)\s*(?:;|$)", body
+                )
+                for selectors, body in rules
+            ),
+            "The footer cookie button needs the navigation focus colour on Deep teal",
+        )
+
     def test_the_stylesheets_load_in_the_order_they_depend_on(self):
         """tokens.css declares the light palette on :root, tokens-auto-dark.css
         re-points it and must come after, and trustheader.css maps onto both
