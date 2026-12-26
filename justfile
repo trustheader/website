@@ -17,6 +17,11 @@ build:
     uv run --locked python build.py
     test -s site/index.html
 
+# Build the site directly with python3 (stdlib only, no virtualenv).
+build-deploy:
+    python3 build.py
+    test -s site/index.html
+
 render-images:
     bash scripts/render-images.sh
 
