@@ -76,7 +76,10 @@ a { color: var(--color-bg-accent); text-decoration: none; }
 .th-nav { display: flex; gap: var(--space-5); font-weight: var(--font-weight-semibold); }
 .th-nav a, .th-footer__meta a { color: inherit; border-radius: var(--radius-control); }
 .th-nav a:hover, .th-footer__meta a:hover { text-decoration: underline; }
-.th-nav a:focus-visible, .th-footer__meta a:focus-visible, .th-status .th-btn:focus-visible { outline-color: var(--color-bg-nav-selected); }
+.th-nav a:focus-visible,
+.th-footer__meta a:focus-visible,
+.th-footer__meta button:focus-visible,
+.th-status .th-btn:focus-visible { outline-color: var(--color-bg-nav-selected); }
 
 /* The claim and the evidence share the first screen on a desktop. */
 .th-introduction, .th-notfound {
