@@ -6,18 +6,15 @@
 [![Cloudflare Workers](https://img.shields.io/badge/hosting-Cloudflare%20Workers-003f40?style=flat-square)](https://developers.cloudflare.com/workers/static-assets/)
 [![Python 3.15](https://img.shields.io/badge/generator-Python%203.15%20stdlib-003f40?style=flat-square)](pyproject.toml)
 
-The public marketing website for **TrustHeader** ([trustheader.app](https://trustheader.app)) - an
-email-security reporting and posture platform for DMARC aggregate reports, DMARC failure reports
-and SMTP TLS reports. TrustHeader archives the original payload, parses and normalises report
-detail, enriches observed sending sources, runs 21 authentication and hygiene checks across DMARC,
-SPF, DKIM, DNSSEC, MX hygiene, MTA-STS, TLS-RPT, DANE and BIMI, and exposes report data through an
-authenticated API.
+This repository builds [trustheader.app](https://trustheader.app/), the public website for
+TrustHeader, an open-source, self-hosted DMARC and SMTP TLS reporting platform. A Python
+generator builds the site and Cloudflare Workers serves the static files.
 
-The product itself is built in
-[`trustheader/trustheader`](https://github.com/trustheader/trustheader). It is free, self-hosted open source, and this site has one job: say
-accurately what the platform does, including its two core guarantees - reports are observations
-from participating reporters, and a skipped check is never a pass. There is no hosted service,
-sign-up or pricing.
+Go to the [product repository](https://github.com/trustheader/trustheader) for the application
+or the [self-hosting guide](https://docs.trustheader.app/operators/self-hosting/) to deploy it.
+
+When editing the site, keep two product claims accurate. Reports reflect observations from
+participating reporters. Checks that could not run are excluded from the score.
 
 ![TrustHeader - Self-hosted DMARC. A skipped check is never a pass. Covers DMARC, SPF, DKIM, DNSSEC, MTA-STS, TLS-RPT, DANE and BIMI.](static/assets/og-trustheader.png)
 
