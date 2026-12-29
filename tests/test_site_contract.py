@@ -715,19 +715,13 @@ class TestDiscoverySurface(unittest.TestCase):
 
 class TestSecurityHeaders(unittest.TestCase):
     def test_pages_carry_only_the_three_known_script_shapes(self):
-        """The CSP carries 'unsafe-inline', so it no longer stops a stray
-        script from running - this test is what stops one instead. Every
-        <script> on a page must be one of exactly two known shapes, and a
-        third is a deliberate decision rather than something that slips in.
+        """The CSP allows inline scripts, so this test guards the three known
+        <script> shapes on built pages. A fourth requires a deliberate change.
 
-        `type="application/ld+json"` is a data block: "prepare the script
-        element" returns before the CSP check ever runs, so it was never
-        governed by script-src in the first place. The others are the
-        analytics loader the CSP exists to admit, Zaraz, and the cookie bar
-        that controls it, both same-origin. Each is an
-        external src, never inline: an
-        inline script here would now execute, which is exactly the regression
-        worth catching."""
+        `type="application/ld+json"` is a data block, not executable code, so
+        script-src does not govern it. The other two are same-origin external
+        scripts: the Zaraz analytics loader (`/cdn-cgi/zaraz/i.js`) and the
+        cookie bar that controls it (`/js/consent-bar.js`)."""
         allowed = (
             'type="application/ld+json"',
             'src="/cdn-cgi/zaraz/i.js"',
@@ -780,8 +774,8 @@ class TestSecurityHeaders(unittest.TestCase):
         # build.headers(): Zaraz appends a <script> it fills with innerHTML,
         # and a static-assets site has no nonce to give it. Because that
         # keyword is present, script-src no longer blocks a stray inline
-        # script - test_pages_carry_only_the_two_known_script_shapes is what
-        # guards that now. 'unsafe-eval' was never needed and must stay out.
+        # script. test_pages_carry_only_the_three_known_script_shapes guards
+        # the built pages instead. 'unsafe-eval' was never needed and must stay out.
         self.assertIn(
             "script-src 'self' 'unsafe-inline';",
             headers,

@@ -58,10 +58,10 @@ means moving those headers into it, not keeping both.
 **The CSP carries `'unsafe-inline'`, so it is no longer what stops a stray script running.** That
 keyword is there for Zaraz alone: its loader appends a `<script>` it fills with `innerHTML` and takes
 a nonce only from an existing `script[nonce]`, which a static-assets site never emits. The contract
-test is the guard instead: every `<script>` on a page must be `type="application/ld+json"` or the
-Zaraz loader. Adding a third shape means changing the test deliberately. `'unsafe-eval'` must stay
-out, and `script-src-attr 'none'` stays, because without it `'unsafe-inline'` would re-permit
-`onclick=`.
+test is the guard instead: allow only JSON-LD data blocks (`type="application/ld+json"`), the
+same-origin Zaraz loader (`/cdn-cgi/zaraz/i.js`) and the same-origin consent bar (`/js/consent-bar.js`).
+Update the test deliberately if adding another script shape. `'unsafe-eval'` must stay out, and
+`script-src-attr 'none'` stays, because without it `'unsafe-inline'` would re-permit `onclick=`.
 
 **No em dash or en dash anywhere the site publishes**: `pages/`, `shared/`, `pages.toml` and the
 built output, all pinned by a contract test.
