@@ -37,6 +37,15 @@ lint:
 typecheck:
     uv run --locked ty check
 
+# Parse as browser scripts, without running them or using package.json's module mode.
+check-js:
+    find static/js -type f -name '*.js' -exec node -e '\
+        const { readFileSync } = require("node:fs"); \
+        const { Script } = require("node:vm"); \
+        for (const filename of process.argv.slice(1)) { \
+            new Script(readFileSync(filename, "utf8"), { filename }); \
+        }' -- {} +
+
 test: build
     uv run --locked python -m unittest discover -s tests
 
@@ -44,4 +53,4 @@ test: build
 worker-check:
     npm run build
 
-check: fmt-check lint typecheck test worker-check
+check: check-js fmt-check lint typecheck test worker-check
