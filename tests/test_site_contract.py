@@ -513,16 +513,18 @@ class TestDesignSystemRules(unittest.TestCase):
                     self.assertNotIn(host, html, f"{page['url']} fetches type from {host}")
         faces = {f"space-grotesk-{subset}.woff2" for subset in ("latin", "latin-ext", "vietnamese")}
         css = read("styles/fonts.css")
-        self.assertEqual({font.name for font in (SITE / "fonts").glob("*.woff2")}, faces)
+        font_dir = SITE / "fonts"
+        licence = font_dir / "space-grotesk-LICENCE.txt"
+        self.assertEqual({font.name for font in font_dir.iterdir()}, faces | {licence.name})
         self.assertEqual(set(re.findall(r"url\(/fonts/([^)]+)\)", css)), faces)
         self.assertEqual(css.count('font-family: "Space Grotesk";'), len(faces))
-        self.assertTrue((SITE / "fonts/space-grotesk-LICENCE.txt").is_file())
+        self.assertTrue(licence.is_file())
         for page in manifest():
             self.assertIn(
                 'rel="preload" href="/fonts/space-grotesk-latin.woff2"', markup(page["output"])
             )
         for face in faces:
-            self.assertTrue((SITE / "fonts" / face).read_bytes().startswith(b"wOF2"))
+            self.assertTrue((font_dir / face).read_bytes().startswith(b"wOF2"))
 
 
 class TestTheme(unittest.TestCase):
