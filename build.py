@@ -260,18 +260,7 @@ def build(root: Path) -> None:
         shutil.rmtree(site)
     site.mkdir(parents=True)
 
-    # The previous font releases remain in the checkout. Only Orbit ships.
-    shutil.copytree(
-        root / "static",
-        site,
-        dirs_exist_ok=True,
-        ignore=shutil.ignore_patterns(
-            "hanken-grotesk-*",
-            "jetbrains-mono-*",
-            "OFL-hanken-grotesk.txt",
-            "OFL-jetbrains-mono.txt",
-        ),
-    )
+    shutil.copytree(root / "static", site, dirs_exist_ok=True)
 
     base = (root / "shared" / "base.html").read_text(encoding="utf-8")
     header = (root / "shared" / "header.html").read_text(encoding="utf-8")

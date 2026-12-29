@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -313,6 +314,36 @@ class TestConsent(unittest.TestCase):
         self.assertIn("runs only if you agree", read("privacy/index.html"))
 
 
+class TestStaticJavaScript(unittest.TestCase):
+    def test_syntax_check_rejects_invalid_classic_scripts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+            script = root / "static/js/syntax-probe.js"
+            script.parent.mkdir(parents=True)
+            for source in ("const broken = ;", "export {};"):
+                with self.subTest(source=source):
+                    script.write_text(source, encoding="utf-8")
+                    result = subprocess.run(
+                        [
+                            "just",
+                            "--justfile",
+                            str(ROOT / "justfile"),
+                            "--working-directory",
+                            directory,
+                            "check-js",
+                        ],
+                        cwd=root,
+                        stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("SyntaxError:", result.stderr)
+                    self.assertIn("syntax-probe.js:1", result.stderr)
+
+
 def uncommented(relative: str) -> str:
     """A stylesheet with its comment prose stripped.
 
@@ -482,16 +513,18 @@ class TestDesignSystemRules(unittest.TestCase):
                     self.assertNotIn(host, html, f"{page['url']} fetches type from {host}")
         faces = {f"space-grotesk-{subset}.woff2" for subset in ("latin", "latin-ext", "vietnamese")}
         css = read("styles/fonts.css")
-        self.assertEqual({font.name for font in (SITE / "fonts").glob("*.woff2")}, faces)
+        font_dir = SITE / "fonts"
+        licence = font_dir / "space-grotesk-LICENCE.txt"
+        self.assertEqual({font.name for font in font_dir.iterdir()}, faces | {licence.name})
         self.assertEqual(set(re.findall(r"url\(/fonts/([^)]+)\)", css)), faces)
         self.assertEqual(css.count('font-family: "Space Grotesk";'), len(faces))
-        self.assertTrue((SITE / "fonts/space-grotesk-LICENCE.txt").is_file())
+        self.assertTrue(licence.is_file())
         for page in manifest():
             self.assertIn(
                 'rel="preload" href="/fonts/space-grotesk-latin.woff2"', markup(page["output"])
             )
         for face in faces:
-            self.assertTrue((SITE / "fonts" / face).read_bytes().startswith(b"wOF2"))
+            self.assertTrue((font_dir / face).read_bytes().startswith(b"wOF2"))
 
 
 class TestTheme(unittest.TestCase):
