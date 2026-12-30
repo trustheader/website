@@ -46,10 +46,10 @@ jobs:
           python-version-file: .python-version
 
       - name: Set up just
-        uses: rknightion/.github/.github/actions/setup-just@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+        uses: rknightion/.github/.github/actions/setup-just@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
 
       - name: Set up uv
-        uses: rknightion/.github/.github/actions/setup-uv@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+        uses: rknightion/.github/.github/actions/setup-uv@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -97,7 +97,7 @@ jobs:
           python-version-file: .python-version
 
       - name: Set up just
-        uses: rknightion/.github/.github/actions/setup-just@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+        uses: rknightion/.github/.github/actions/setup-just@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -120,7 +120,7 @@ jobs:
       # Placed after the build so an outage of the credential broker does not
       # burn it first; a failure here is infrastructure, not the commit.
       - name: Read the deploy credential
-        uses: rknightion/.github/.github/actions/bao-secret@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+        uses: rknightion/.github/.github/actions/bao-secret@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
         with:
           role: trustheader-website
           path: ${{ vars.DEPLOY_SECRET_PATH }}
@@ -141,7 +141,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/actionlint.yml@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+    uses: rknightion/.github/.github/workflows/actionlint.yml@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
 
   # Fails the pull request on any finding (enforce).
   zizmor:
@@ -150,7 +150,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: rknightion/.github/.github/workflows/zizmor.yml@1b48bd732168330d665a6344efaa370ef6e7aceb # v1.70.0
+    uses: rknightion/.github/.github/workflows/zizmor.yml@1540ec6a98b6b366780abea2ff407b6bd034b3bd # v1.70.1
     with:
       enforce: true
 
